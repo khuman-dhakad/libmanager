@@ -1,0 +1,36 @@
+spring:
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: false
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+
+org:
+  jobrunr:
+    background-job-server:
+      enabled: false
+    dashboard:
+      enabled: false
+
+app:
+  whatsapp:
+    app-secret: test-whatsapp-app-secret-2026
+    webhook-verify-token: test-wa-verify-token
+  razorpay:
+    key-id: rzp_test_key
+    key-secret: rzp_test_secret
+    webhook-secret: test-razorpay-webhook-secret
+  security:
+    jwt:
+      secret: test-only-64-byte-hmac-secret-key-for-libmanager-integration-tests-2026
+      cookie-secure: false
+    pii:
+      aes-key-base64: MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=
+    otp:
+      provider: mock
+    rate-limit:
+      enabled: true
+      api-requests-per-minute: 120
+      auth-requests-per-minute: 30
