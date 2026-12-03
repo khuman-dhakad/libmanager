@@ -1,0 +1,42 @@
+{
+  "nav": {
+    "dashboard": "ಡ್ಯಾಶ್‌ಬೋರ್ಡ್",
+    "attendance": "ಹಾಜರಾತಿ",
+    "students": "ವಿದ್ಯಾರ್ಥಿಗಳು",
+    "seats": "ಸೀಟುಗಳು",
+    "messages": "ಸಂದೇಶಗಳು",
+    "expenses": "ವೆಚ್ಚಗಳು",
+    "report": "ವರದಿ",
+    "revenue": "ಆದಾಯ",
+    "profile": "ಪ್ರೊಫೈಲ್",
+    "settings": "ಸೆಟ್ಟಿಂಗ್‌ಗಳು",
+    "logout": "ಲಾಗ್‌ಔಟ್"
+  },
+  "topbar": {
+    "addStudent": "+ ವಿದ್ಯಾರ್ಥಿ",
+    "addFloating": "+ ಫ್ಲೋಟಿಂಗ್",
+    "shiftSeat": "ಸೀಟು ಬದಲಾಯಿಸಿ",
+    "addBranch": "+ ಶಾಖೆ ಸೇರಿಸಿ",
+    "notifications": "ಬಾಕಿ QR ವಿನಂತಿಗಳು",
+    "selectBranch": "ಶಾಖೆ ಆಯ್ಕೆಮಾಡಿ"
+  },
+  "dashboard": {
+    "totalStudents": "ಒಟ್ಟು ವಿದ್ಯಾರ್ಥಿಗಳು",
+    "activeStudents": "ಸಕ್ರಿಯ ವಿದ್ಯಾರ್ಥಿಗಳು",
+    "fullDayBooked": "ಪೂರ್ಣ ದಿನದ ಸೀಟುಗಳು",
+    "totalSeats": "ಒಟ್ಟು ಸೀಟುಗಳು",
+    "todayStats": "ಇಂದಿನ ಅಂಕಿಅಂಶಗಳು",
+    "attendanceMarked": "ದಾಖಲಾದ ಹಾಜರಾತಿ",
+    "todaysRevenue": "ಇಂದಿನ ಆದಾಯ",
+    "paymentDue": "ಬಾಕಿ ಶುಲ್ಕ",
+    "newRequests": "ಹೊಸ ವಿದ್ಯಾರ್ಥಿ ವಿನಂತಿಗಳು",
+    "recentStudents": "ಇತ್ತೀಚಿನ ವಿದ್ಯಾರ್ಥಿಗಳು",
+    "upcomingEnd": "ಸದಸ್ಯತ್ವ ಮುಕ್ತಾಯ"
+  },
+  "portal": {
+    "digitalId": "ಡಿಜಿಟಲ್ ವಿದ್ಯಾರ್ಥಿ ಐಡಿ",
+    "qrCheckIn": "QR ಹಾಜರಾತಿ ಚೆಕ್-ಇನ್",
+    "receipts": "ಶುಲ್ಕ ರಸೀದಿಗಳು",
+    "announcements": "ಗ್ರಂಥಾಲಯ ಪ್ರಕಟಣೆಗಳು"
+  }
+}

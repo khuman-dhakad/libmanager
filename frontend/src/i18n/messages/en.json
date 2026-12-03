@@ -1,0 +1,42 @@
+{
+  "nav": {
+    "dashboard": "Dashboard",
+    "attendance": "Attendance",
+    "students": "Students",
+    "seats": "Seats",
+    "messages": "Messages",
+    "expenses": "Expenses",
+    "report": "Report",
+    "revenue": "Revenue",
+    "profile": "Profile",
+    "settings": "Settings",
+    "logout": "Logout"
+  },
+  "topbar": {
+    "addStudent": "+ Student",
+    "addFloating": "+ Floating",
+    "shiftSeat": "Shift Seat",
+    "addBranch": "+ Add Branch",
+    "notifications": "Pending QR Requests",
+    "selectBranch": "Select Branch"
+  },
+  "dashboard": {
+    "totalStudents": "Total Students",
+    "activeStudents": "Active Students",
+    "fullDayBooked": "Full Day Booked Seats",
+    "totalSeats": "Total Seats",
+    "todayStats": "Today's Stats",
+    "attendanceMarked": "Attendance Marked",
+    "todaysRevenue": "Today's Revenue",
+    "paymentDue": "Payment Due",
+    "newRequests": "New Student Requests",
+    "recentStudents": "Recent Students",
+    "upcomingEnd": "Upcoming Subscription End"
+  },
+  "portal": {
+    "digitalId": "Digital Student ID",
+    "qrCheckIn": "QR Attendance Check-in",
+    "receipts": "Fee Receipts",
+    "announcements": "Library Announcements"
+  }
+}

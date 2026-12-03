@@ -1,0 +1,42 @@
+{
+  "nav": {
+    "dashboard": "ড্যাশবোর্ড",
+    "attendance": "উপস্থিতি",
+    "students": "শিক্ষার্থী",
+    "seats": "আসন",
+    "messages": "বার্তা",
+    "expenses": "খরচ",
+    "report": "রিপোর্ট",
+    "revenue": "আয়",
+    "profile": "প্রোফাইল",
+    "settings": "সেটিংস",
+    "logout": "লগআউট"
+  },
+  "topbar": {
+    "addStudent": "+ শিক্ষার্থী",
+    "addFloating": "+ ফ্লোটিং",
+    "shiftSeat": "আসন পরিবর্তন",
+    "addBranch": "+ শাখা যোগ করুন",
+    "notifications": "অপেক্ষমান QR অনুরোধ",
+    "selectBranch": "শাখা নির্বাচন করুন"
+  },
+  "dashboard": {
+    "totalStudents": "মোট শিক্ষার্থী",
+    "activeStudents": "সক্রিয় শিক্ষার্থী",
+    "fullDayBooked": "সারাদিনের বুক আসন",
+    "totalSeats": "মোট আসন",
+    "todayStats": "আজকের পরিসংখ্যান",
+    "attendanceMarked": "উপস্থিতি নথিভুক্ত",
+    "todaysRevenue": "আজকের আয়",
+    "paymentDue": "বকেয়া ফি",
+    "newRequests": "নতুন শিক্ষার্থীর অনুরোধ",
+    "recentStudents": "সাম্প্রতিক শিক্ষার্থী",
+    "upcomingEnd": "আসন্ন মেয়াদ শেষ"
+  },
+  "portal": {
+    "digitalId": "ডিজিটাল শিক্ষার্থী আইডি",
+    "qrCheckIn": "QR উপস্থিতি চেক-ইন",
+    "receipts": "ফি রসিদ",
+    "announcements": "লাইব্রেরি ঘোষণা"
+  }
+}

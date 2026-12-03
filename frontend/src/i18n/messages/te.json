@@ -1,0 +1,42 @@
+{
+  "nav": {
+    "dashboard": "డాష్‌బోర్డ్",
+    "attendance": "హాజరు",
+    "students": "విద్యార్థులు",
+    "seats": "సీట్లు",
+    "messages": "సందేశాలు",
+    "expenses": "ఖర్చులు",
+    "report": "నివేదిక",
+    "revenue": "ఆదాయం",
+    "profile": "ప్రొఫైల్",
+    "settings": "సెట్టింగ్‌లు",
+    "logout": "లాగౌట్"
+  },
+  "topbar": {
+    "addStudent": "+ విద్యార్థి",
+    "addFloating": "+ ఫ్లోటింగ్",
+    "shiftSeat": "సీటు మార్చు",
+    "addBranch": "+ బ్రాంచ్ జోడించు",
+    "notifications": "పెండింగ్ QR అభ్యర్థనలు",
+    "selectBranch": "బ్రాంచ్ ఎంచుకోండి"
+  },
+  "dashboard": {
+    "totalStudents": "మొత్తం విద్యార్థులు",
+    "activeStudents": "యాక్టివ్ విద్యార్థులు",
+    "fullDayBooked": "ఫుల్-డే బుక్ సీట్లు",
+    "totalSeats": "మొత్తం సీట్లు",
+    "todayStats": "నేటి గణాంకాలు",
+    "attendanceMarked": "నమోదైన హాజరు",
+    "todaysRevenue": "నేటి ఆదాయం",
+    "paymentDue": "బకాయి ఫీజు",
+    "newRequests": "కొత్త విద్యార్థి అభ్యర్థనలు",
+    "recentStudents": "ఇటీవలి విద్యార్థులు",
+    "upcomingEnd": "సభ్యత్వ గడువు"
+  },
+  "portal": {
+    "digitalId": "డిజిటల్ విద్యార్థి ఐడి",
+    "qrCheckIn": "QR హాజరు చెక్-ఇన్",
+    "receipts": "ఫీజు రసీదులు",
+    "announcements": "లైబ్రరీ ప్రకటనలు"
+  }
+}

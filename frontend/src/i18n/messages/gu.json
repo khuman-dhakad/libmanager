@@ -1,0 +1,42 @@
+{
+  "nav": {
+    "dashboard": "ડેશબોર્ડ",
+    "attendance": "હાજરી",
+    "students": "વિદ્યાર્થીઓ",
+    "seats": "બેઠકો",
+    "messages": "સંદેશાઓ",
+    "expenses": "ખર્ચ",
+    "report": "અહેવાલ",
+    "revenue": "આવક",
+    "profile": "પ્રોફાઇલ",
+    "settings": "સેટિંગ્સ",
+    "logout": "લૉગઆઉટ"
+  },
+  "topbar": {
+    "addStudent": "+ વિદ્યાર્થી",
+    "addFloating": "+ ફ્લોટિંગ",
+    "shiftSeat": "બેઠક બદલો",
+    "addBranch": "+ શાખા ઉમેરો",
+    "notifications": "બાકી QR વિનંતીઓ",
+    "selectBranch": "શાખા પસંદ કરો"
+  },
+  "dashboard": {
+    "totalStudents": "કુલ વિદ્યાર્થીઓ",
+    "activeStudents": "સક્રિય વિદ્યાર્થીઓ",
+    "fullDayBooked": "ફુલ-ડે બુક બેઠકો",
+    "totalSeats": "કુલ બેઠકો",
+    "todayStats": "આજના આંકડા",
+    "attendanceMarked": "નોંધાયેલ હાજરી",
+    "todaysRevenue": "આજની આવક",
+    "paymentDue": "બાકી ફી",
+    "newRequests": "નવા વિદ્યાર્થી વિનંતીઓ",
+    "recentStudents": "તાજેતરના વિદ્યાર્થીઓ",
+    "upcomingEnd": "સભ્યપદ સમાપ્તિ"
+  },
+  "portal": {
+    "digitalId": "ડિજિટલ વિદ્યાર્થી આઈડી",
+    "qrCheckIn": "QR હાજરી ચેક-ઇન",
+    "receipts": "ફી રસીદો",
+    "announcements": "લાઇબ્રેરી સૂચનાઓ"
+  }
+}

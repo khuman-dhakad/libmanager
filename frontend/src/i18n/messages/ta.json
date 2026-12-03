@@ -1,0 +1,42 @@
+{
+  "nav": {
+    "dashboard": "முகப்பு",
+    "attendance": "வருகை",
+    "students": "மாணவர்கள்",
+    "seats": "இருக்கைகள்",
+    "messages": "செய்திகள்",
+    "expenses": "செலவுகள்",
+    "report": "அறிக்கை",
+    "revenue": "வருவாய்",
+    "profile": "சுயவிவரம்",
+    "settings": "அமைப்புகள்",
+    "logout": "வெளியேறு"
+  },
+  "topbar": {
+    "addStudent": "+ மாணவர்",
+    "addFloating": "+ ஃப்ளோட்டிங்",
+    "shiftSeat": "இருக்கை மாற்று",
+    "addBranch": "+ கிளை சேர்",
+    "notifications": "நிலுவை QR கோரிக்கைகள்",
+    "selectBranch": "கிளையைத் தேர்ந்தெடு"
+  },
+  "dashboard": {
+    "totalStudents": "மொத்த மாணவர்கள்",
+    "activeStudents": "செயலில் உள்ள மாணவர்கள்",
+    "fullDayBooked": "முழு நாள் இருக்கைகள்",
+    "totalSeats": "மொத்த இருக்கைகள்",
+    "todayStats": "இன்றைய நிலவரம்",
+    "attendanceMarked": "பதிவான வருகை",
+    "todaysRevenue": "இன்றைய வருவாய்",
+    "paymentDue": "நிலுவை கட்டணம்",
+    "newRequests": "புதிய மாணவர் கோரிக்கைகள்",
+    "recentStudents": "சமீபத்திய மாணவர்கள்",
+    "upcomingEnd": "சந்தா முடிவு"
+  },
+  "portal": {
+    "digitalId": "டிஜிட்டல் மாணவர் அட்டை",
+    "qrCheckIn": "QR வருகைப் பதிவு",
+    "receipts": "கட்டண ரசீதுகள்",
+    "announcements": "நூலக அறிவிப்புகள்"
+  }
+}

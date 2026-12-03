@@ -1,0 +1,9 @@
+{
+  "name": "LibManager Student & Library PWA",
+  "short_name": "LibManager",
+  "description": "Self-study library digital ID card, QR attendance, and fee receipts.",
+  "start_url": "/student",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#0f172a"
+}

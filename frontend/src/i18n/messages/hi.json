@@ -1,0 +1,42 @@
+{
+  "nav": {
+    "dashboard": "डैशबोर्ड",
+    "attendance": "उपस्थिति",
+    "students": "छात्र",
+    "seats": "सीटें",
+    "messages": "संदेश",
+    "expenses": "खर्च",
+    "report": "रिपोर्ट",
+    "revenue": "राजस्व",
+    "profile": "प्रोफ़ाइल",
+    "settings": "सेटिंग्स",
+    "logout": "लॉगआउट"
+  },
+  "topbar": {
+    "addStudent": "+ छात्र",
+    "addFloating": "+ फ्लोटिंग",
+    "shiftSeat": "सीट बदलें",
+    "addBranch": "+ शाखा जोड़ें",
+    "notifications": "लंबित QR अनुरोध",
+    "selectBranch": "शाखा चुनें"
+  },
+  "dashboard": {
+    "totalStudents": "कुल छात्र",
+    "activeStudents": "सक्रिय छात्र",
+    "fullDayBooked": "फुल-डे बुक सीटें",
+    "totalSeats": "कुल सीटें",
+    "todayStats": "आज के आँकड़े",
+    "attendanceMarked": "दर्ज उपस्थिति",
+    "todaysRevenue": "आज की आय",
+    "paymentDue": "बकाया शुल्क",
+    "newRequests": "नए छात्र अनुरोध",
+    "recentStudents": "हालिया छात्र",
+    "upcomingEnd": "आगामी सदस्यता समाप्ति"
+  },
+  "portal": {
+    "digitalId": "डिजिटल छात्र पहचान पत्र",
+    "qrCheckIn": "QR उपस्थिति चेक-इन",
+    "receipts": "शुल्क रसीदें",
+    "announcements": "पुस्तकालय सूचनाएँ"
+  }
+}

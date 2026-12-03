@@ -1,0 +1,42 @@
+{
+  "nav": {
+    "dashboard": "डॅशबोर्ड",
+    "attendance": "हजेरी",
+    "students": "विद्यार्थी",
+    "seats": "आसने",
+    "messages": "संदेश",
+    "expenses": "खर्च",
+    "report": "अहवाल",
+    "revenue": "महसूल",
+    "profile": "प्रोफाइल",
+    "settings": "सेटिंग्ज",
+    "logout": "लॉगआउट"
+  },
+  "topbar": {
+    "addStudent": "+ विद्यार्थी",
+    "addFloating": "+ फ्लोटिंग",
+    "shiftSeat": "आसन बदला",
+    "addBranch": "+ शाखा जोडा",
+    "notifications": "प्रलंबित QR विनंत्या",
+    "selectBranch": "शाखा निवडा"
+  },
+  "dashboard": {
+    "totalStudents": "एकूण विद्यार्थी",
+    "activeStudents": "सक्रिय विद्यार्थी",
+    "fullDayBooked": "पूर्ण दिवस बुक आसने",
+    "totalSeats": "एकूण आसने",
+    "todayStats": "आजची आकडेवारी",
+    "attendanceMarked": "नोंदवलेली हजेरी",
+    "todaysRevenue": "आजचे उत्पन्न",
+    "paymentDue": "थकीत शुल्क",
+    "newRequests": "नवीन विद्यार्थी विनंत्या",
+    "recentStudents": "अलीकडील विद्यार्थी",
+    "upcomingEnd": "सदस्यता समाप्ती"
+  },
+  "portal": {
+    "digitalId": "डिजिटल विद्यार्थी ओळखपत्र",
+    "qrCheckIn": "QR हजेरी चेक-इन",
+    "receipts": "शुल्क पावत्या",
+    "announcements": "ग्रंथालय सूचना"
+  }
+}
