@@ -1,0 +1,48 @@
+---
+slug: shift-based-seat-management-guide
+title: "Shift-Based Seat Management: How to Double Study Hall Revenue Without Clash Complaints"
+description: Learn the minute-interval math behind Morning, Afternoon, Evening, Full-Day, and Overnight shift stacking on shared desks—plus how to avoid seat double-bookings permanently.
+category: Operations
+language: en
+publishedAt: "2026-11-12"
+updatedAt: "2026-11-24"
+keywords:
+  - reading room shift management
+  - library seat booking software india
+  - overnight shift seat allocation
+---
+
+Almost every profitable reading room in India generates twice the revenue per square foot by sharing fixed desks cleanly across multiple daily shifts. Yet managing overlapping batches inside a notebook or spreadsheet quickly turns into chaos.
+
+## Why Traditional Fixed-Slot Spreadsheets Fail
+
+When owners initially open, they create three neat columns in Excel: `Morning`, `Evening`, `Full Day`. Trouble starts the moment real students ask for flexible combinations:
+
+- Student A books **Morning (06:00–12:00)** + **Afternoon (12:00–18:00)**.
+- Student B asks for **Evening (14:00–22:00)** — visually looks free in the "Evening" column, **but overlaps 4 hours (14:00–18:00)** with Student A!
+- Student C books **Overnight (21:00–06:00)** which crosses midnight (`21:00 -> 24:00` + `00:00 -> 06:00`), breaking simple `start < end` Excel formulas.
+
+## How 1,440-Minute Interval Bitmasking Solves Shift Clashes
+
+Instead of guessing text names like `"Shift 1"` or `"Morning+"`, every day holds **1,440 minutes** (`00:00` to `23:59`).
+
+1. **Normal Shift (`06:00–14:00`):** Occupies minute range `[360, 840)`.
+2. **Overnight Shift (`21:00–06:00`):** Automatically splits into evening tail `[1260, 1440)` plus morning head `[0, 360)`.
+3. **Multi-Shift Admission:** When a student joins for Morning + Evening, their seat reservation covers the union of both intervals on that seat across `[startDate, endDate]`.
+
+When your desk manager tries admitting a new student, only seats whose booked intervals have **zero intersection** with the requested shifts appear in the dropdown — reinforced at the database layer via PostgreSQL GiST exclusion constraints.
+
+<TrialCta
+  headline="Test Zero-Clash Shift Allocation on Your Floor Map"
+  body="Create unlimited custom or overnight shifts, bulk-generate seats S-1 to S-200 in 5 seconds, and see free slots per shift automatically."
+/>
+
+## Managing Full-Day vs Multi-Shift vs Floating Aspirants
+
+- **Full-Day Members (`06:00–22:00` or `24h`):** Premium pricing (`₹1,200–₹1,800/mo`); blocks all overlapping half-day slots on that specific seat.
+- **Morning + Evening Split Desks:** Charge `₹700 + ₹700` = `₹1,400`, OR bundle Afternoon (`₹500`) + Night (`₹600`) for `₹1,900–₹2,300` total revenue from one physical chair.
+- **Floating Admissions:** Seat-less access during off-peak hours (`customStartTime` to `customEndTime`). Keep Floating students explicitly flagged so fixed cabin holders always find their reserved desk vacant when they arrive.
+
+## Best Practice for Seat Shifting Mid-Month
+
+When a student asks to move from the hallway (`S-4`) to a quieter corner AC cabin (`S-22`), never erase their historical record. Close the old allocation atomically with `shifted_from_allocation_id` preserved for complete fee & seat audit trails.
