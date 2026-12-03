@@ -1,0 +1,23 @@
+# Dependencies & Build Artifacts
+node_modules/
+frontend/.next/
+frontend/out/
+frontend/dist/
+frontend/playwright-report/
+frontend/test-results/
+frontend/blob-report/
+backend/target/
+*.log
+*.tsbuildinfo
+
+# Environment Files
+.env
+.env.local
+.env.*.local
+
+# IDE & OS
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
