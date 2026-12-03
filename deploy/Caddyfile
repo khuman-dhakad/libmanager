@@ -1,0 +1,38 @@
+{
+    email {$ACME_EMAIL:ops@libmanager.in}
+}
+
+{$DOMAIN_NAME:localhost} {
+    encode zstd gzip
+
+    header {
+        Strict-Transport-Security "max-age=63072000; includeSubDomains; preload"
+        X-Content-Type-Options "nosniff"
+        X-Frame-Options "DENY"
+        Referrer-Policy "strict-origin-when-cross-origin"
+        Permissions-Policy "camera=(self), microphone=(), geolocation=()"
+        -Server
+    }
+
+    # Block external access to internal Actuator & Prometheus scrape endpoints
+    @internal_actuator path /actuator*
+    respond @internal_actuator 404
+
+    # Spring Boot Backend API & Webhooks
+    @backend_api path /api/v1/*
+    handle @backend_api {
+        reverse_proxy backend:8080 {
+            health_uri /actuator/health
+            health_interval 15s
+            header_up X-Real-IP {remote_host}
+        }
+    }
+
+    # Next.js 15 Frontend, Public Marketing, Blog & Student PWA
+    handle {
+        reverse_proxy frontend:3000 {
+            health_uri /api/health
+            health_interval 15s
+        }
+    }
+}

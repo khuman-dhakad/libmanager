@@ -1,0 +1,109 @@
+#!/usr/bin/env bash
+# ==============================================================================
+# Daily Encrypted PostgreSQL 16 Backup + R2/S3 Upload + 30-Day Rotation + Verify
+# Required Env Vars:
+#   BACKUP_GPG_PASSPHRASE (or GPG_RECIPIENT)
+#   S3_ENDPOINT, S3_BUCKET, AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY
+# Optional:
+#   COMPOSE_FILE=/opt/libmanager/docker-compose.prod.yml
+#   PG_CONTAINER=libmanager-postgres
+#   DB_USER=libmanager DB_NAME=libmanager RETENTION_DAYS=30
+# ==============================================================================
+set -euo pipefail
+
+TZ="Asia/Kolkata"
+export TZ
+
+PG_CONTAINER="${PG_CONTAINER:-libmanager-postgres}"
+DB_USER="${DB_USER:-libmanager}"
+DB_NAME="${DB_NAME:-libmanager}"
+S3_BUCKET="${S3_BUCKET:?S3_BUCKET is required}"
+S3_ENDPOINT="${S3_ENDPOINT:?S3_ENDPOINT is required}"
+RETENTION_DAYS="${RETENTION_DAYS:-30}"
+LOCAL_WORK_DIR="${LOCAL_WORK_DIR:-/tmp/libmanager-pg-backups}"
+TIMESTAMP="$(date +%Y-%m-%d_%H%M%S)"
+YEAR_MONTH="$(date +%Y/%m)"
+
+mkdir -p "${LOCAL_WORK_DIR}"
+chmod 700 "${LOCAL_WORK_DIR}"
+
+RAW_DUMP="${LOCAL_WORK_DIR}/${DB_NAME}_${TIMESTAMP}.dump"
+ENC_DUMP="${RAW_DUMP}.gpg"
+S3_PREFIX="backups/postgres"
+S3_KEY="${S3_PREFIX}/${YEAR_MONTH}/${DB_NAME}_${TIMESTAMP}.dump.gpg"
+
+cleanup() {
+  rm -f "${RAW_DUMP}" "${ENC_DUMP}" "${LOCAL_WORK_DIR}/verify_${TIMESTAMP}.dump"
+}
+trap cleanup EXIT
+
+echo "[1/5] Streaming compressed pg_dump (${DB_NAME}) from ${PG_CONTAINER}..."
+docker exec "${PG_CONTAINER}" pg_dump \
+  -U "${DB_USER}" \
+  -d "${DB_NAME}" \
+  --format=custom \
+  --compress=9 \
+  --no-owner \
+  --no-privileges > "${RAW_DUMP}"
+
+if [ ! -s "${RAW_DUMP}" ]; then
+  echo "ERROR: Dump file is empty" >&2
+  exit 1
+fi
+
+echo "[2/5] Encrypting dump with AES-256 GPG..."
+if [ -n "${GPG_RECIPIENT:-}" ]; then
+  gpg --batch --yes --trust-model always \
+    --recipient "${GPG_RECIPIENT}" \
+    --encrypt --cipher-algo AES256 \
+    --output "${ENC_DUMP}" "${RAW_DUMP}"
+elif [ -n "${BACKUP_GPG_PASSPHRASE:-}" ]; then
+  gpg --batch --yes --symmetric \
+    --cipher-algo AES256 \
+    --passphrase-file <(printf '%s' "${BACKUP_GPG_PASSPHRASE}") \
+    --output "${ENC_DUMP}" "${RAW_DUMP}"
+else
+  echo "ERROR: Set either GPG_RECIPIENT or BACKUP_GPG_PASSPHRASE" >&2
+  exit 1
+fi
+
+echo "[3/5] Uploading encrypted backup to s3://${S3_BUCKET}/${S3_KEY}..."
+aws s3 cp "${ENC_DUMP}" "s3://${S3_BUCKET}/${S3_KEY}" \
+  --endpoint-url "${S3_ENDPOINT}" \
+  --only-show-errors
+
+echo "[4/5] Verifying remote artifact decryptability & pg_restore catalog integrity..."
+VERIFY_FILE="${LOCAL_WORK_DIR}/verify_${TIMESTAMP}.dump"
+if [ -n "${GPG_RECIPIENT:-}" ]; then
+  aws s3 cp "s3://${S3_BUCKET}/${S3_KEY}" - --endpoint-url "${S3_ENDPOINT}" \
+    | gpg --batch --yes --decrypt > "${VERIFY_FILE}"
+else
+  aws s3 cp "s3://${S3_BUCKET}/${S3_KEY}" - --endpoint-url "${S3_ENDPOINT}" \
+    | gpg --batch --yes --decrypt \
+        --passphrase-file <(printf '%s' "${BACKUP_GPG_PASSPHRASE}") > "${VERIFY_FILE}"
+fi
+
+# Verify custom archive table of contents using pg_restore inside postgres container
+TOC_COUNT="$(docker exec -i "${PG_CONTAINER}" pg_restore --list < "${VERIFY_FILE}" | wc -l)"
+if [ "${TOC_COUNT}" -lt 5 ]; then
+  echo "ERROR: Verified backup TOC unexpectedly small (${TOC_COUNT} entries)" >&2
+  exit 1
+fi
+echo "Verified encrypted remote archive contains ${TOC_COUNT} pg_restore TOC lines."
+
+echo "[5/5] Rotating S3/R2 backups older than ${RETENTION_DAYS} days..."
+CUTOFF_DATE="$(date -d "${RETENTION_DAYS} days ago" +%Y-%m-%dT%H:%M:%SZ 2>/dev/null || date -v-"${RETENTION_DAYS}"d +%Y-%m-%dT%H:%M:%SZ)"
+aws s3api list-objects-v2 \
+  --bucket "${S3_BUCKET}" \
+  --prefix "${S3_PREFIX}/" \
+  --endpoint-url "${S3_ENDPOINT}" \
+  --query "Contents[?LastModified<=\`${CUTOFF_DATE}\`].[Key]" \
+  --output text \
+| while read -r OLD_KEY; do
+    if [ -n "${OLD_KEY}" ] && [ "${OLD_KEY}" != "None" ]; then
+      echo "Deleting expired backup: s3://${S3_BUCKET}/${OLD_KEY}"
+      aws s3 rm "s3://${S3_BUCKET}/${OLD_KEY}" --endpoint-url "${S3_ENDPOINT}" --only-show-errors
+    fi
+  done
+
+echo "Backup completed cleanly: ${S3_KEY}"

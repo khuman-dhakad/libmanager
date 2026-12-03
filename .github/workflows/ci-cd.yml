@@ -1,0 +1,230 @@
+name: LibManager CI/CD Pipeline
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend-tests:
+    name: Backend JUnit 5 & Testcontainers
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java 21 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+
+      - name: Run Spring Boot tests
+        working-directory: backend
+        run: mvn -B verify
+
+  frontend-checks:
+    name: Frontend TypeScript, Lint & Production Build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up pnpm & Node.js 22
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: pnpm
+          cache-dependency-path: frontend/pnpm-lock.yaml
+
+      - name: Install dependencies
+        working-directory: frontend
+        run: pnpm install --frozen-lockfile
+
+      - name: TypeScript typecheck & ESLint
+        working-directory: frontend
+        run: pnpm typecheck && pnpm lint
+
+      - name: Build Next.js standalone bundle
+        working-directory: frontend
+        env:
+          NEXT_PUBLIC_API_URL: http://localhost:8080
+          NEXT_PUBLIC_SITE_URL: http://localhost:3000
+        run: pnpm build
+
+  playwright-e2e:
+    name: Full-Stack Playwright E2E Suite
+    runs-on: ubuntu-latest
+    needs: [backend-tests, frontend-checks]
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: libmanager
+          POSTGRES_USER: libmanager
+          POSTGRES_PASSWORD: libmanager_ci_password
+          TZ: Asia/Kolkata
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U libmanager -d libmanager"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+      redis:
+        image: redis:7-alpine
+        ports: ["6379:6379"]
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+      minio:
+        image: minio/minio:latest
+        env:
+          MINIO_ROOT_USER: minioadmin
+          MINIO_ROOT_PASSWORD: minioadminpassword
+        ports: ["9000:9000"]
+        options: >-
+          --entrypoint /bin/sh
+          --health-cmd "curl -fsS http://127.0.0.1:9000/minio/health/live || exit 1"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+        command: -c "minio server /data"
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Create CI object storage bucket
+        run: |
+          docker run --rm --network host minio/mc \
+            sh -c "mc alias set ci http://127.0.0.1:9000 minioadmin minioadminpassword && mc mb -p ci/libmanager-assets"
+
+      - name: Set up Java 21 & build backend JAR
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+
+      - name: Package backend JAR
+        working-directory: backend
+        run: mvn -B package -DskipTests
+
+      - name: Set up Node 22 & Playwright Chromium
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: pnpm
+          cache-dependency-path: frontend/pnpm-lock.yaml
+
+      - name: Install frontend deps & build Next.js
+        working-directory: frontend
+        env:
+          NEXT_PUBLIC_API_URL: http://127.0.0.1:8080
+          NEXT_PUBLIC_SITE_URL: http://127.0.0.1:3000
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm exec playwright install chromium --with-deps
+          pnpm build
+
+      - name: Boot backend & frontend servers and execute Playwright specs
+        env:
+          SPRING_PROFILES_ACTIVE: dev
+          DB_HOST: 127.0.0.1
+          DB_PORT: "5432"
+          DB_NAME: libmanager
+          DB_USER: libmanager
+          DB_PASSWORD: libmanager_ci_password
+          REDIS_HOST: 127.0.0.1
+          REDIS_PORT: "6379"
+          OTP_PROVIDER: mock
+          OTP_MOCK_FIXED_CODE: "123456"
+          RATE_LIMIT_ENABLED: "false"
+          CORS_ALLOWED_ORIGIN: http://127.0.0.1:3000
+          S3_ENDPOINT: http://127.0.0.1:9000
+          S3_BUCKET: libmanager-assets
+          S3_REGION: us-east-1
+          S3_ACCESS_KEY_ID: minioadmin
+          S3_SECRET_ACCESS_KEY: minioadminpassword
+          RAZORPAY_WEBHOOK_SECRET: dev_webhook_secret
+          E2E_TEST_OTP: "123456"
+          E2E_BASE_URL: http://127.0.0.1:3000
+          E2E_SKIP_SERVER: "true"
+          NEXT_PUBLIC_API_URL: http://127.0.0.1:8080
+        run: |
+          nohup java -jar backend/target/*.jar > backend-ci.log 2>&1 &
+          for i in $(seq 1 40); do
+            if curl -fsS http://127.0.0.1:8080/actuator/health > /dev/null; then break; fi
+            sleep 2
+          done
+          curl -fsS http://127.0.0.1:8080/actuator/health
+
+          cd frontend
+          PORT=3000 HOSTNAME=127.0.0.1 nohup node .next/standalone/server.js > ../frontend-ci.log 2>&1 &
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:3000/api/health > /dev/null; then break; fi
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:3000/api/health
+
+          pnpm test:e2e
+
+      - name: Upload Playwright report on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: |
+            frontend/playwright-report
+            backend-ci.log
+            frontend-ci.log
+          retention-days: 7
+
+  deploy-production:
+    name: Zero-Downtime VPS Deployment
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    needs: [playwright-e2e]
+    steps:
+      - name: Deploy updated containers via SSH
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USER }}
+          key: ${{ secrets.VPS_SSH_KEY }}
+          script: |
+            set -euo pipefail
+            cd /opt/libmanager
+            git fetch origin main
+            git reset --hard origin/main
+
+            docker compose -f docker-compose.prod.yml build --pull
+            docker compose -f docker-compose.prod.yml up -d --remove-orphans
+
+            echo "Waiting for healthy backend & frontend..."
+            for i in $(seq 1 30); do
+              if docker compose -f docker-compose.prod.yml exec -T backend curl -fsS http://127.0.0.1:8080/actuator/health > /dev/null && \
+                 docker compose -f docker-compose.prod.yml exec -T frontend wget -q --spider http://127.0.0.1:3000/api/health; then
+                echo "Healthchecks passed."
+                docker image prune -f
+                exit 0
+              fi
+              sleep 3
+            done
+            echo "Deployment healthcheck failed" >&2
+            docker compose -f docker-compose.prod.yml logs --tail=80 backend frontend
+            exit 1
