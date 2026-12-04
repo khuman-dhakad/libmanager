@@ -21,7 +21,7 @@ S3_BUCKET="${S3_BUCKET:?S3_BUCKET is required}"
 S3_ENDPOINT="${S3_ENDPOINT:?S3_ENDPOINT is required}"
 RETENTION_DAYS="${RETENTION_DAYS:-30}"
 LOCAL_WORK_DIR="${LOCAL_WORK_DIR:-/tmp/libmanager-pg-backups}"
-TIMESTAMP="$(date +%Y-%m-%d_%H%M%S)"
+TIMESTAMP="$(date +%Y-%m-%d_%H%M%S)_$$"
 YEAR_MONTH="$(date +%Y/%m)"
 if ! [[ "${RETENTION_DAYS}" =~ ^[1-9][0-9]*$ ]]; then
   echo "ERROR: RETENTION_DAYS must be a positive integer" >&2
