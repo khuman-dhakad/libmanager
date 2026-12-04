@@ -79,6 +79,7 @@ if [ -n "${GPG_RECIPIENT:-}" ]; then
     --output "${ENC_DUMP}" "${RAW_DUMP}"
 elif [ -n "${BACKUP_GPG_PASSPHRASE:-}" ]; then
   gpg --batch --yes --symmetric \
+    --pinentry-mode loopback \
     --cipher-algo AES256 \
     --passphrase-file <(printf '%s' "${BACKUP_GPG_PASSPHRASE}") \
     --output "${ENC_DUMP}" "${RAW_DUMP}"
@@ -100,6 +101,7 @@ if [ -n "${GPG_RECIPIENT:-}" ]; then
 else
   aws s3 cp "s3://${S3_BUCKET}/${S3_KEY}" - --endpoint-url "${S3_ENDPOINT}" \
     | gpg --batch --yes --decrypt \
+        --pinentry-mode loopback \
         --passphrase-file <(printf '%s' "${BACKUP_GPG_PASSPHRASE}") > "${VERIFY_FILE}"
 fi
 

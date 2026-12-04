@@ -1,0 +1,110 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+SCRIPT="${SCRIPT_DIR}/backup-postgres.sh"
+TEST_DIR="$(mktemp -d)"
+trap 'rm -rf "${TEST_DIR}"' EXIT
+MOCK_LOG="${TEST_DIR}/mock.log"
+export MOCK_LOG
+
+date() {
+  printf 'TZ=%s args=%s\n' "${TZ:-}" "$*" >> "${MOCK_LOG}"
+  case "$*" in
+    "+%Y-%m-%d_%H%M%S") printf '2026-01-31_235959\n' ;;
+    *"days ago"*) printf '2026-01-01T00:00:00Z\n' ;;
+    *) return 1 ;;
+  esac
+}
+
+docker() {
+  printf '%s\n' "$*" >> "${MOCK_LOG}"
+  case "$*" in
+    *" pg_dump "*) printf 'dump data\n' ;;
+    *" pg_restore --list"*) printf 'toc entry\n' ;;
+  esac
+}
+
+gpg() {
+  local output=""
+  local previous=""
+  if [[ " $* " != *" --pinentry-mode loopback "* ]]; then
+    echo "GPG passphrase operation must use loopback pinentry" >&2
+    return 1
+  fi
+  for arg in "$@"; do
+    if [ "${previous}" = "--output" ]; then
+      output="${arg}"
+      break
+    fi
+    previous="${arg}"
+  done
+  if [[ " $* " == *" --encrypt "* ]]; then
+    printf 'encrypted data\n' > "${output}"
+  else
+    cat
+  fi
+}
+
+aws() {
+  printf '%s\n' "$*" >> "${MOCK_LOG}"
+  case "$*" in
+    "s3 cp s3://"*" - "*) printf 'encrypted data\n' ;;
+    "s3api list-objects-v2 "*) printf 'None\n' ;;
+  esac
+}
+
+export -f date docker gpg aws
+export PATH="${TEST_DIR}:${PATH}"
+
+run_backup() {
+  env \
+    MOCK_LOG="${MOCK_LOG}" \
+    LOCAL_WORK_DIR="${TEST_DIR}/work" \
+    S3_BUCKET="test-bucket" \
+    S3_ENDPOINT="https://storage.example.test" \
+    BACKUP_GPG_PASSPHRASE="test-passphrase" \
+    "$@" \
+    bash "${SCRIPT}"
+}
+
+if run_backup RETENTION_DAYS=0 >"${TEST_DIR}/invalid.out" 2>&1; then
+  echo "Expected RETENTION_DAYS=0 to fail" >&2
+  exit 1
+fi
+if [ -s "${MOCK_LOG}" ]; then
+  echo "Invalid retention unexpectedly ran backup commands" >&2
+  exit 1
+fi
+
+run_backup \
+  COMPOSE_FILE="${TEST_DIR}/compose.yml" \
+  PG_SERVICE="database" > "${TEST_DIR}/first.out"
+run_backup \
+  COMPOSE_FILE="${TEST_DIR}/compose.yml" \
+  PG_SERVICE="database" > "${TEST_DIR}/second.out"
+
+grep -q "compose -f ${TEST_DIR}/compose.yml exec -T database pg_dump" "${MOCK_LOG}"
+grep -q "compose -f ${TEST_DIR}/compose.yml exec -T database pg_restore --list" "${MOCK_LOG}"
+grep -q "TZ=UTC args=-d 30 days ago" "${MOCK_LOG}"
+grep -q "contains 1 pg_restore TOC lines" "${TEST_DIR}/first.out"
+
+FIRST_KEY="$(grep 's3 cp ' "${MOCK_LOG}" | sed -n '1p')"
+SECOND_KEY="$(grep 's3 cp ' "${MOCK_LOG}" | sed -n '3p')"
+case "${FIRST_KEY}" in
+  *"backups/postgres/2026/01/"*) ;;
+  *)
+    echo "Backup key month did not match the captured run date: ${FIRST_KEY}" >&2
+    exit 1
+    ;;
+esac
+if [ "${FIRST_KEY}" = "${SECOND_KEY}" ]; then
+  echo "Backups started in the same second reused an S3 key" >&2
+  exit 1
+fi
+
+run_backup PG_CONTAINER="custom-postgres" > "${TEST_DIR}/direct.out"
+grep -q "exec custom-postgres pg_dump" "${MOCK_LOG}"
+grep -q "exec -i custom-postgres pg_restore --list" "${MOCK_LOG}"
+
+echo "Backup script regression tests passed."
