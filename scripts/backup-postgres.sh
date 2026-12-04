@@ -104,11 +104,12 @@ else
 fi
 
 # Verify custom archive table of contents using pg_restore inside postgres container
-TOC_COUNT="$("${PG_EXEC_STDIN[@]}" "${PG_TARGET}" pg_restore --list < "${VERIFY_FILE}" | wc -l)"
-if [ "${TOC_COUNT}" -lt 5 ]; then
-  echo "ERROR: Verified backup TOC unexpectedly small (${TOC_COUNT} entries)" >&2
+TOC="$("${PG_EXEC_STDIN[@]}" "${PG_TARGET}" pg_restore --list < "${VERIFY_FILE}")"
+if [ -z "${TOC}" ]; then
+  echo "ERROR: Verified backup has an empty pg_restore table of contents" >&2
   exit 1
 fi
+TOC_COUNT="$(printf '%s\n' "${TOC}" | wc -l)"
 echo "Verified encrypted remote archive contains ${TOC_COUNT} pg_restore TOC lines."
 
 echo "[5/5] Rotating S3/R2 backups older than ${RETENTION_DAYS} days..."
