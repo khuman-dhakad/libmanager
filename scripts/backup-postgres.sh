@@ -6,7 +6,8 @@
 #   S3_ENDPOINT, S3_BUCKET, AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY
 # Optional:
 #   COMPOSE_FILE=/opt/libmanager/docker-compose.prod.yml
-#   PG_CONTAINER=libmanager-postgres
+#   PG_SERVICE=postgres (used with COMPOSE_FILE)
+#   PG_CONTAINER=libmanager-postgres (used without COMPOSE_FILE)
 #   DB_USER=libmanager DB_NAME=libmanager RETENTION_DAYS=30
 # ==============================================================================
 set -euo pipefail
@@ -15,6 +16,8 @@ TZ="Asia/Kolkata"
 export TZ
 
 PG_CONTAINER="${PG_CONTAINER:-libmanager-postgres}"
+PG_SERVICE="${PG_SERVICE:-postgres}"
+COMPOSE_FILE="${COMPOSE_FILE:-}"
 DB_USER="${DB_USER:-libmanager}"
 DB_NAME="${DB_NAME:-libmanager}"
 S3_BUCKET="${S3_BUCKET:?S3_BUCKET is required}"
@@ -44,8 +47,18 @@ cleanup() {
 }
 trap cleanup EXIT
 
-echo "[1/5] Streaming compressed pg_dump (${DB_NAME}) from ${PG_CONTAINER}..."
-docker exec "${PG_CONTAINER}" pg_dump \
+if [ -n "${COMPOSE_FILE}" ]; then
+  PG_EXEC=(docker compose -f "${COMPOSE_FILE}" exec -T)
+  PG_EXEC_STDIN=(docker compose -f "${COMPOSE_FILE}" exec -T)
+  PG_TARGET="${PG_SERVICE}"
+else
+  PG_EXEC=(docker exec)
+  PG_EXEC_STDIN=(docker exec -i)
+  PG_TARGET="${PG_CONTAINER}"
+fi
+
+echo "[1/5] Streaming compressed pg_dump (${DB_NAME}) from ${PG_TARGET}..."
+"${PG_EXEC[@]}" "${PG_TARGET}" pg_dump \
   -U "${DB_USER}" \
   -d "${DB_NAME}" \
   --format=custom \
@@ -91,7 +104,7 @@ else
 fi
 
 # Verify custom archive table of contents using pg_restore inside postgres container
-TOC_COUNT="$(docker exec -i "${PG_CONTAINER}" pg_restore --list < "${VERIFY_FILE}" | wc -l)"
+TOC_COUNT="$("${PG_EXEC_STDIN[@]}" "${PG_TARGET}" pg_restore --list < "${VERIFY_FILE}" | wc -l)"
 if [ "${TOC_COUNT}" -lt 5 ]; then
   echo "ERROR: Verified backup TOC unexpectedly small (${TOC_COUNT} entries)" >&2
   exit 1
