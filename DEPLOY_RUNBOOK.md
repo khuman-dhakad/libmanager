@@ -147,6 +147,7 @@ Submit the following 3 **Utility-category** templates inside Meta WhatsApp Manag
    # Add:
    30 2 * * * BACKUP_GPG_PASSPHRASE='...' S3_ENDPOINT='https://...' S3_BUCKET='libmanager-backups' AWS_ACCESS_KEY_ID='...' AWS_SECRET_ACCESS_KEY='...' /opt/libmanager/scripts/backup-postgres.sh >> /var/log/libmanager-backup.log 2>&1
    ```
+   For deployments without the default container name, configure `COMPOSE_FILE=/opt/libmanager/docker-compose.prod.yml` and, if needed, `PG_SERVICE=postgres` in the cron environment.
 2. **Manual Restore Drill (Staging Test):**
    ```bash
    aws s3 cp s3://libmanager-backups/backups/postgres/YYYY/MM/libmanager_TIMESTAMP.dump.gpg - --endpoint-url "$S3_ENDPOINT" \
