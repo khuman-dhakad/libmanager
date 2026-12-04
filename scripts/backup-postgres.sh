@@ -96,7 +96,7 @@ fi
 echo "Verified encrypted remote archive contains ${TOC_COUNT} pg_restore TOC lines."
 
 echo "[5/5] Rotating S3/R2 backups older than ${RETENTION_DAYS} days..."
-CUTOFF_DATE="$(date -d "${RETENTION_DAYS} days ago" +%Y-%m-%dT%H:%M:%SZ 2>/dev/null || date -v-"${RETENTION_DAYS}"d +%Y-%m-%dT%H:%M:%SZ)"
+CUTOFF_DATE="$(TZ=UTC date -d "${RETENTION_DAYS} days ago" +%Y-%m-%dT%H:%M:%SZ 2>/dev/null || TZ=UTC date -v-"${RETENTION_DAYS}"d +%Y-%m-%dT%H:%M:%SZ)"
 aws s3api list-objects-v2 \
   --bucket "${S3_BUCKET}" \
   --prefix "${S3_PREFIX}/" \
