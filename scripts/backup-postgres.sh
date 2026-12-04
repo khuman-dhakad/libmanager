@@ -23,6 +23,10 @@ RETENTION_DAYS="${RETENTION_DAYS:-30}"
 LOCAL_WORK_DIR="${LOCAL_WORK_DIR:-/tmp/libmanager-pg-backups}"
 TIMESTAMP="$(date +%Y-%m-%d_%H%M%S)"
 YEAR_MONTH="$(date +%Y/%m)"
+if ! [[ "${RETENTION_DAYS}" =~ ^[1-9][0-9]*$ ]]; then
+  echo "ERROR: RETENTION_DAYS must be a positive integer" >&2
+  exit 2
+fi
 
 mkdir -p "${LOCAL_WORK_DIR}"
 chmod 700 "${LOCAL_WORK_DIR}"
