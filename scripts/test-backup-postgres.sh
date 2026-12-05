@@ -21,7 +21,13 @@ docker() {
   printf '%s\n' "$*" >> "${MOCK_LOG}"
   case "$*" in
     *" pg_dump "*) printf 'dump data\n' ;;
-    *" pg_restore --list"*) printf 'toc entry\n' ;;
+    *" pg_restore --list"*)
+      if [ "${MOCK_EMPTY_TOC:-}" = "yes" ]; then
+        printf '  \n'
+      else
+        printf 'toc entry\n'
+      fi
+      ;;
   esac
 }
 
@@ -88,6 +94,11 @@ if run_backup MOCK_EMPTY_VERIFY=yes >"${TEST_DIR}/empty.out" 2>&1; then
   exit 1
 fi
 grep -q "decrypted to an empty dump" "${TEST_DIR}/empty.out"
+if run_backup MOCK_EMPTY_TOC=yes >"${TEST_DIR}/empty-toc.out" 2>&1; then
+  echo "Expected empty pg_restore catalog to fail" >&2
+  exit 1
+fi
+grep -q "empty pg_restore table of contents" "${TEST_DIR}/empty-toc.out"
 
 run_backup \
   COMPOSE_FILE="${TEST_DIR}/compose.yml" \
