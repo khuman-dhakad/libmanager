@@ -32,6 +32,7 @@ docker() {
 }
 
 gpg() {
+  printf 'gpg %s\n' "$*" >> "${MOCK_LOG}"
   local output=""
   local previous=""
   if [[ " $* " != *" --pinentry-mode loopback "* ]]; then
@@ -132,5 +133,8 @@ fi
 run_backup PG_CONTAINER="custom-postgres" > "${TEST_DIR}/direct.out"
 grep -q "exec custom-postgres pg_dump" "${MOCK_LOG}"
 grep -q "exec -i custom-postgres pg_restore --list" "${MOCK_LOG}"
+
+run_backup GPG_RECIPIENT="backup@example.test" > "${TEST_DIR}/recipient.out"
+grep -q -- "--recipient backup@example.test --encrypt" "${MOCK_LOG}"
 
 echo "Backup script regression tests passed."

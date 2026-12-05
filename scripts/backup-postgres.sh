@@ -86,6 +86,7 @@ fi
 echo "[2/5] Encrypting dump with AES-256 GPG..."
 if [ -n "${GPG_RECIPIENT:-}" ]; then
   gpg --batch --yes --trust-model always \
+    --pinentry-mode loopback \
     --recipient "${GPG_RECIPIENT}" \
     --encrypt --cipher-algo AES256 \
     --output "${ENC_DUMP}" "${RAW_DUMP}"
@@ -107,8 +108,16 @@ aws s3 cp "${ENC_DUMP}" "s3://${S3_BUCKET}/${S3_KEY}" \
 
 echo "[4/5] Verifying remote artifact decryptability & pg_restore catalog integrity..."
 if [ -n "${GPG_RECIPIENT:-}" ]; then
-  aws s3 cp "s3://${S3_BUCKET}/${S3_KEY}" - --endpoint-url "${S3_ENDPOINT}" \
-    | gpg --batch --yes --decrypt > "${VERIFY_FILE}"
+  if [ -n "${BACKUP_GPG_PASSPHRASE:-}" ]; then
+    aws s3 cp "s3://${S3_BUCKET}/${S3_KEY}" - --endpoint-url "${S3_ENDPOINT}" \
+      | gpg --batch --yes --decrypt \
+          --pinentry-mode loopback \
+          --passphrase-file <(printf '%s' "${BACKUP_GPG_PASSPHRASE}") > "${VERIFY_FILE}"
+  else
+    aws s3 cp "s3://${S3_BUCKET}/${S3_KEY}" - --endpoint-url "${S3_ENDPOINT}" \
+      | gpg --batch --yes --decrypt \
+          --pinentry-mode loopback > "${VERIFY_FILE}"
+  fi
 else
   aws s3 cp "s3://${S3_BUCKET}/${S3_KEY}" - --endpoint-url "${S3_ENDPOINT}" \
     | gpg --batch --yes --decrypt \
