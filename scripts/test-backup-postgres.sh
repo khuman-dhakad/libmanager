@@ -41,6 +41,8 @@ gpg() {
   done
   if [[ " $* " == *" --encrypt "* ]]; then
     printf 'encrypted data\n' > "${output}"
+  elif [ "${MOCK_EMPTY_VERIFY:-}" = "yes" ]; then
+    return 0
   else
     cat
   fi
@@ -81,6 +83,11 @@ if run_backup DB_NAME="bad/name" >"${TEST_DIR}/invalid-db.out" 2>&1; then
   exit 1
 fi
 grep -q "DB_NAME must contain only" "${TEST_DIR}/invalid-db.out"
+if run_backup MOCK_EMPTY_VERIFY=yes >"${TEST_DIR}/empty.out" 2>&1; then
+  echo "Expected empty verified dump to fail" >&2
+  exit 1
+fi
+grep -q "decrypted to an empty dump" "${TEST_DIR}/empty.out"
 
 run_backup \
   COMPOSE_FILE="${TEST_DIR}/compose.yml" \

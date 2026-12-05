@@ -50,11 +50,12 @@ chmod 700 "${LOCAL_WORK_DIR}"
 
 RAW_DUMP="${LOCAL_WORK_DIR}/${DB_NAME}_${TIMESTAMP}.dump"
 ENC_DUMP="${RAW_DUMP}.gpg"
+VERIFY_FILE="${LOCAL_WORK_DIR}/verify_${TIMESTAMP}.dump"
 S3_PREFIX="backups/postgres"
 S3_KEY="${S3_PREFIX}/${YEAR_MONTH}/${DB_NAME}_${TIMESTAMP}.dump.gpg"
 
 cleanup() {
-  rm -f "${RAW_DUMP}" "${ENC_DUMP}" "${LOCAL_WORK_DIR}/verify_${TIMESTAMP}.dump"
+  rm -f "${RAW_DUMP}" "${ENC_DUMP}" "${VERIFY_FILE}"
 }
 trap cleanup EXIT
 
@@ -105,7 +106,6 @@ aws s3 cp "${ENC_DUMP}" "s3://${S3_BUCKET}/${S3_KEY}" \
   --only-show-errors
 
 echo "[4/5] Verifying remote artifact decryptability & pg_restore catalog integrity..."
-VERIFY_FILE="${LOCAL_WORK_DIR}/verify_${TIMESTAMP}.dump"
 if [ -n "${GPG_RECIPIENT:-}" ]; then
   aws s3 cp "s3://${S3_BUCKET}/${S3_KEY}" - --endpoint-url "${S3_ENDPOINT}" \
     | gpg --batch --yes --decrypt > "${VERIFY_FILE}"
@@ -114,6 +114,10 @@ else
     | gpg --batch --yes --decrypt \
         --pinentry-mode loopback \
         --passphrase-file <(printf '%s' "${BACKUP_GPG_PASSPHRASE}") > "${VERIFY_FILE}"
+fi
+if [ ! -s "${VERIFY_FILE}" ]; then
+  echo "ERROR: Verified backup decrypted to an empty dump" >&2
+  exit 1
 fi
 
 # Verify custom archive table of contents using pg_restore inside postgres container
