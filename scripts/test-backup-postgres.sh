@@ -47,7 +47,7 @@ gpg() {
 }
 
 aws() {
-  printf '%s\n' "$*" >> "${MOCK_LOG}"
+  printf '%s\n' "$*|AWS_ACCESS_KEY_ID=${AWS_ACCESS_KEY_ID:-}|AWS_SECRET_ACCESS_KEY=${AWS_SECRET_ACCESS_KEY:-}" >> "${MOCK_LOG}"
   case "$*" in
     "s3 cp s3://"*" - "*) printf 'encrypted data\n' ;;
     "s3api list-objects-v2 "*) printf 'None\n' ;;
@@ -79,13 +79,16 @@ fi
 
 run_backup \
   COMPOSE_FILE="${TEST_DIR}/compose.yml" \
-  PG_SERVICE="database" > "${TEST_DIR}/first.out"
+  PG_SERVICE="database" \
+  S3_ACCESS_KEY_ID="fallback-access" \
+  S3_SECRET_ACCESS_KEY="fallback-secret" > "${TEST_DIR}/first.out"
 run_backup \
   COMPOSE_FILE="${TEST_DIR}/compose.yml" \
   PG_SERVICE="database" > "${TEST_DIR}/second.out"
 
 grep -q "compose -f ${TEST_DIR}/compose.yml exec -T database pg_dump" "${MOCK_LOG}"
 grep -q "compose -f ${TEST_DIR}/compose.yml exec -T database pg_restore --list" "${MOCK_LOG}"
+grep -q "AWS_ACCESS_KEY_ID=fallback-access|AWS_SECRET_ACCESS_KEY=fallback-secret" "${MOCK_LOG}"
 grep -q "TZ=UTC args=-d 30 days ago" "${MOCK_LOG}"
 grep -q "contains 1 pg_restore TOC lines" "${TEST_DIR}/first.out"
 
