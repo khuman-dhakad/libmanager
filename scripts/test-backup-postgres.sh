@@ -76,6 +76,11 @@ if [ -s "${MOCK_LOG}" ]; then
   echo "Invalid retention unexpectedly ran backup commands" >&2
   exit 1
 fi
+if run_backup DB_NAME="bad/name" >"${TEST_DIR}/invalid-db.out" 2>&1; then
+  echo "Expected unsafe DB_NAME to fail" >&2
+  exit 1
+fi
+grep -q "DB_NAME must contain only" "${TEST_DIR}/invalid-db.out"
 
 run_backup \
   COMPOSE_FILE="${TEST_DIR}/compose.yml" \

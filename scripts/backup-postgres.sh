@@ -32,6 +32,14 @@ if ! [[ "${RETENTION_DAYS}" =~ ^[1-9][0-9]*$ ]]; then
   echo "ERROR: RETENTION_DAYS must be a positive integer" >&2
   exit 2
 fi
+if ! [[ "${DB_NAME}" =~ ^[A-Za-z0-9_-]+$ ]]; then
+  echo "ERROR: DB_NAME must contain only letters, digits, underscores, or hyphens" >&2
+  exit 2
+fi
+if ! [[ "${DB_USER}" =~ ^[A-Za-z0-9_-]+$ ]]; then
+  echo "ERROR: DB_USER must contain only letters, digits, underscores, or hyphens" >&2
+  exit 2
+fi
 
 RUN_DATE="$(date +%Y-%m-%d_%H%M%S)"
 TIMESTAMP="${RUN_DATE}_$$"
