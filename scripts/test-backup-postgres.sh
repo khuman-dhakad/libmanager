@@ -114,6 +114,7 @@ grep -q "compose -f ${TEST_DIR}/compose.yml exec -T database pg_dump" "${MOCK_LO
 grep -q "compose -f ${TEST_DIR}/compose.yml exec -T database pg_restore --list" "${MOCK_LOG}"
 grep -q "AWS_ACCESS_KEY_ID=fallback-access|AWS_SECRET_ACCESS_KEY=fallback-secret" "${MOCK_LOG}"
 grep -q "TZ=UTC args=-d 30 days ago" "${MOCK_LOG}"
+grep -q "s3api list-objects-v2 .*--page-size 1000" "${MOCK_LOG}"
 grep -q "contains 1 pg_restore TOC lines" "${TEST_DIR}/first.out"
 
 FIRST_KEY="$(grep 's3 cp ' "${MOCK_LOG}" | sed -n '1p')"

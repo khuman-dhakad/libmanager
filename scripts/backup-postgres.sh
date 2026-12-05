@@ -143,6 +143,7 @@ CUTOFF_DATE="$(TZ=UTC date -d "${RETENTION_DAYS} days ago" +%Y-%m-%dT%H:%M:%SZ 2
 aws s3api list-objects-v2 \
   --bucket "${S3_BUCKET}" \
   --prefix "${S3_PREFIX}/" \
+  --page-size 1000 \
   --endpoint-url "${S3_ENDPOINT}" \
   --query "Contents[?LastModified<=\`${CUTOFF_DATE}\`].[Key]" \
   --output text \
