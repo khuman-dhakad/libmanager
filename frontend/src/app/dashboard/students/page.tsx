@@ -20,7 +20,7 @@ import { NativeDialog } from "@/components/ui/dialog";
 import { Input, Label, Select } from "@/components/ui/form-controls";
 import { RenewSubscriptionModal } from "@/components/modals/RenewSubscriptionModal";
 import { useToast } from "@/components/ui/toast";
-import { apiFetch, ApiError, API_BASE_URL, downloadWithAuth, getStoredAccessToken, getStoredBranchId } from "@/lib/api";
+import { apiFetch, ApiError, downloadWithAuth } from "@/lib/api";
 import type { CursorPage, StudentDetail, StudentStatus, StudentSummaryItem } from "@/lib/types";
 import { formatDateShort, formatInr } from "@/lib/utils";
 
@@ -33,6 +33,7 @@ export default function StudentsPage() {
   const [filter, setFilter] = React.useState<FilterTab>("ALL");
   const [statusFilter, setStatusFilter] = React.useState<"" | StudentStatus>("");
   const [searchTerm, setSearchTerm] = React.useState("");
+  const [debouncedSearch, setDebouncedSearch] = React.useState("");
   const [sorting, setSorting] = React.useState<SortingState>([]);
   const [columnVisibility, setColumnVisibility] = React.useState<VisibilityState>({});
   const [showColMenu, setShowColMenu] = React.useState(false);
@@ -43,13 +44,29 @@ export default function StudentsPage() {
   const [bulkFile, setBulkFile] = React.useState<File | null>(null);
   const [bulkJobId, setBulkJobId] = React.useState<string | null>(null);
 
+  React.useEffect(() => {
+    const timer = window.setTimeout(() => {
+      setDebouncedSearch(searchTerm.trim());
+    }, 250);
+    return () => window.clearTimeout(timer);
+  }, [searchTerm]);
+
+  React.useEffect(() => {
+    if (!showColMenu) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setShowColMenu(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [showColMenu]);
+
   const studentsQuery = useInfiniteQuery({
-    queryKey: ["students", filter, statusFilter, searchTerm],
+    queryKey: ["students", filter, statusFilter, debouncedSearch],
     initialPageParam: null as string | null,
     queryFn: ({ pageParam }) => {
       const params = new URLSearchParams({ filter, limit: "50" });
       if (statusFilter) params.set("status", statusFilter);
-      if (searchTerm.trim()) params.set("q", searchTerm.trim());
+      if (debouncedSearch) params.set("q", debouncedSearch);
       if (pageParam) params.set("cursor", pageParam);
       return apiFetch<CursorPage<StudentSummaryItem>>(`/api/v1/students?${params.toString()}`);
     },
@@ -86,20 +103,10 @@ export default function StudentsPage() {
     mutationFn: async (file: File) => {
       const formData = new FormData();
       formData.append("file", file);
-      const headers = new Headers();
-      const token = getStoredAccessToken();
-      const branchId = getStoredBranchId();
-      if (token) headers.set("Authorization", `Bearer ${token}`);
-      if (branchId) headers.set("X-Branch-Id", branchId);
-
-      const res = await fetch(`${API_BASE_URL}/api/v1/students/bulk-import`, {
+      return apiFetch<{ id: string }>("/api/v1/students/bulk-import", {
         method: "POST",
-        credentials: "include",
-        headers,
         body: formData,
       });
-      if (!res.ok) throw new ApiError({ status: res.status, detail: "Bulk import upload failed" });
-      return (await res.json()) as { id: string };
     },
     onSuccess: (data) => {
       setBulkJobId(data.id);
@@ -320,7 +327,14 @@ export default function StudentsPage() {
                   return (
                     <tr
                       key={row.id}
+                      tabIndex={0}
                       onClick={() => setSelectedStudentId(row.original.id)}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter" || e.key === " ") {
+                          e.preventDefault();
+                          setSelectedStudentId(row.original.id);
+                        }
+                      }}
                       style={{
                         position: "absolute",
                         top: 0,
@@ -331,7 +345,7 @@ export default function StudentsPage() {
                         display: "table",
                         tableLayout: "fixed",
                       }}
-                      className="border-b border-slate-100 hover:bg-blue-50/50 cursor-pointer"
+                      className="border-b border-slate-100 hover:bg-blue-50/50 focus:bg-blue-50/70 focus:outline-none cursor-pointer"
                     >
                       {row.getVisibleCells().map((cell) => (
                         <td key={cell.id} className="px-3 py-2 align-middle">
