@@ -48,6 +48,22 @@ export function AddFixedStudentModal({
   });
 
   React.useEffect(() => {
+    if (!open) return;
+    setName("");
+    setPhone("");
+    setSameAsPhone(true);
+    setWhatsappPhone("");
+    setGender("MALE");
+    setAadhaarNumber("");
+    const today = todayIsoDate();
+    setStartDate(today);
+    setEndDate(addDaysIsoDate(today, 30));
+    setSeatId(defaultSeatId ?? "");
+    setPaymentMode("UPI");
+    setErrorMsg(null);
+  }, [open, defaultSeatId]);
+
+  React.useEffect(() => {
     if (open && shiftsQuery.data && selectedShiftIds.length === 0) {
       const firstActive = shiftsQuery.data.find((s) => s.active);
       if (firstActive) {
@@ -57,12 +73,6 @@ export function AddFixedStudentModal({
       }
     }
   }, [open, shiftsQuery.data, selectedShiftIds.length]);
-
-  React.useEffect(() => {
-    if (open && defaultSeatId) {
-      setSeatId(defaultSeatId);
-    }
-  }, [open, defaultSeatId]);
 
   const availableSeatsQuery = useQuery({
     queryKey: ["available-seats", startDate, endDate, selectedShiftIds.join(",")],
@@ -76,6 +86,14 @@ export function AddFixedStudentModal({
     },
     enabled: open && selectedShiftIds.length > 0 && Boolean(startDate && endDate),
   });
+
+  React.useEffect(() => {
+    if (!open || !availableSeatsQuery.data || !seatId) return;
+    const stillAvailable = availableSeatsQuery.data.some((s) => s.seatId === seatId);
+    if (!stillAvailable) {
+      setSeatId("");
+    }
+  }, [open, availableSeatsQuery.data, seatId]);
 
   const admitMutation = useMutation({
     mutationFn: () =>
@@ -138,6 +156,18 @@ export function AddFixedStudentModal({
         onSubmit={(e) => {
           e.preventDefault();
           setErrorMsg(null);
+          if (selectedShiftIds.length === 0) {
+            setErrorMsg("Select at least one shift.");
+            return;
+          }
+          if (endDate < startDate) {
+            setErrorMsg("End date must be on or after the start date.");
+            return;
+          }
+          if (!sameAsPhone && !whatsappPhone.trim()) {
+            setErrorMsg("Enter a WhatsApp number or enable Same as Phone.");
+            return;
+          }
           admitMutation.mutate();
         }}
         className="space-y-4"
