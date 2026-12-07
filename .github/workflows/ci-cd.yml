@@ -184,6 +184,8 @@ jobs:
           curl -fsS http://127.0.0.1:8080/actuator/health
 
           cd frontend
+          cp -r .next/static .next/standalone/.next/static
+          cp -r public .next/standalone/public
           PORT=3000 HOSTNAME=127.0.0.1 nohup node .next/standalone/server.js > ../frontend-ci.log 2>&1 &
           for i in $(seq 1 30); do
             if curl -fsS http://127.0.0.1:3000/api/health > /dev/null; then break; fi
@@ -206,7 +208,7 @@ jobs:
 
   deploy-production:
     name: Zero-Downtime VPS Deployment
-    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push' && vars.ENABLE_VPS_DEPLOY == 'true'
     runs-on: ubuntu-latest
     needs: [playwright-e2e]
     steps:
