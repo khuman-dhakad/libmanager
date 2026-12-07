@@ -81,22 +81,40 @@ export function setStudentAccessToken(token: string | null): void {
   }
 }
 
+let inFlightRefresh: Promise<boolean> | null = null;
+
 async function tryRefreshSession(): Promise<boolean> {
   if (typeof window === "undefined") return false;
-  const refreshToken = window.localStorage.getItem(REFRESH_TOKEN_KEY);
-  const res = await fetch(`${API_BASE_URL}/api/v1/auth/refresh`, {
-    method: "POST",
-    credentials: "include",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(refreshToken ? { refreshToken } : {}),
-  });
-  if (!res.ok) {
-    clearAuthSession();
-    return false;
-  }
-  const data = (await res.json()) as { accessToken: string; refreshToken: string; branchId?: string | null };
-  storeAuthSession(data);
-  return true;
+  if (inFlightRefresh) return inFlightRefresh;
+
+  inFlightRefresh = (async () => {
+    try {
+      const refreshToken = window.localStorage.getItem(REFRESH_TOKEN_KEY);
+      const res = await fetch(`${API_BASE_URL}/api/v1/auth/refresh`, {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(refreshToken ? { refreshToken } : {}),
+      });
+      if (!res.ok) {
+        clearAuthSession();
+        return false;
+      }
+      const data = (await res.json()) as {
+        accessToken: string;
+        refreshToken: string;
+        branchId?: string | null;
+      };
+      storeAuthSession(data);
+      return true;
+    } catch {
+      return false;
+    } finally {
+      inFlightRefresh = null;
+    }
+  })();
+
+  return inFlightRefresh;
 }
 
 export async function apiFetch<T>(
@@ -143,7 +161,7 @@ export async function apiFetch<T>(
         headers: buildHeaders(),
       });
     } else if (typeof window !== "undefined" && window.location.pathname.startsWith("/dashboard")) {
-      window.location.href = "/login";
+      window.location.assign("/login");
     }
   }
 
@@ -177,16 +195,25 @@ export async function apiFetch<T>(
 }
 
 export async function downloadWithAuth(path: string, filename: string): Promise<void> {
-  const headers = new Headers();
-  const token = getStoredAccessToken();
-  const branchId = getStoredBranchId();
-  if (token) headers.set("Authorization", `Bearer ${token}`);
-  if (branchId) headers.set("X-Branch-Id", branchId);
+  const buildDownloadHeaders = () => {
+    const headers = new Headers();
+    const token = getStoredAccessToken();
+    const branchId = getStoredBranchId();
+    if (token) headers.set("Authorization", `Bearer ${token}`);
+    if (branchId) headers.set("X-Branch-Id", branchId);
+    return headers;
+  };
 
-  const res = await fetch(`${API_BASE_URL}${path}`, {
+  let res = await fetch(`${API_BASE_URL}${path}`, {
     credentials: "include",
-    headers,
+    headers: buildDownloadHeaders(),
   });
+  if (res.status === 401 && (await tryRefreshSession())) {
+    res = await fetch(`${API_BASE_URL}${path}`, {
+      credentials: "include",
+      headers: buildDownloadHeaders(),
+    });
+  }
   if (!res.ok) {
     throw new ApiError({ status: res.status, detail: "Download failed" });
   }
