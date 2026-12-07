@@ -68,15 +68,31 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
   });
 
   React.useEffect(() => {
+    const branches = branchesQuery.data;
     const stored = getStoredBranchId();
-    if (stored) {
+    if (branches && branches.length > 0) {
+      const validStored = stored && branches.some((b) => b.id === stored) ? stored : null;
+      const resolvedId = validStored ?? branches[0]!.id;
+      if (resolvedId !== stored) {
+        setStoredBranchId(resolvedId);
+      }
+      setActiveBranchId(resolvedId);
+    } else if (stored) {
       setActiveBranchId(stored);
-    } else if (branchesQuery.data && branchesQuery.data.length > 0) {
-      const firstId = branchesQuery.data[0]!.id;
-      setStoredBranchId(firstId);
-      setActiveBranchId(firstId);
     }
   }, [branchesQuery.data]);
+
+  React.useEffect(() => {
+    if (!mobileMenuOpen && !notifOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setMobileMenuOpen(false);
+        setNotifOpen(false);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [mobileMenuOpen, notifOpen]);
 
   const handleBranchChange = (nextBranchId: string) => {
     if (nextBranchId === "__ADD_BRANCH__") {
