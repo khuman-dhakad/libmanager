@@ -140,6 +140,7 @@ echo "Verified encrypted remote archive contains ${TOC_COUNT} pg_restore TOC lin
 
 echo "[5/5] Rotating S3/R2 backups older than ${RETENTION_DAYS} days..."
 CUTOFF_DATE="$(TZ=UTC date -d "${RETENTION_DAYS} days ago" +%Y-%m-%dT%H:%M:%SZ 2>/dev/null || TZ=UTC date -v-"${RETENTION_DAYS}"d +%Y-%m-%dT%H:%M:%SZ)"
+BACKUP_KEY_REGEX="^${S3_PREFIX}/[0-9]{4}/[0-9]{2}/${DB_NAME}_[0-9]{4}-[0-9]{2}-[0-9]{2}_[0-9]{6}_[0-9]+[.]dump[.]gpg$"
 aws s3api list-objects-v2 \
   --bucket "${S3_BUCKET}" \
   --prefix "${S3_PREFIX}/" \
@@ -148,7 +149,7 @@ aws s3api list-objects-v2 \
   --query "Contents[?LastModified<=\`${CUTOFF_DATE}\`].[Key]" \
   --output text \
 | while read -r OLD_KEY; do
-    if [ -n "${OLD_KEY}" ] && [ "${OLD_KEY}" != "None" ]; then
+    if [[ "${OLD_KEY}" =~ ${BACKUP_KEY_REGEX} ]]; then
       echo "Deleting expired backup: s3://${S3_BUCKET}/${OLD_KEY}"
       aws s3 rm "s3://${S3_BUCKET}/${OLD_KEY}" --endpoint-url "${S3_ENDPOINT}" --only-show-errors
     fi

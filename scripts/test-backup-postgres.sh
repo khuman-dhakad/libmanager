@@ -59,7 +59,13 @@ aws() {
   printf '%s\n' "$*|AWS_ACCESS_KEY_ID=${AWS_ACCESS_KEY_ID:-}|AWS_SECRET_ACCESS_KEY=${AWS_SECRET_ACCESS_KEY:-}" >> "${MOCK_LOG}"
   case "$*" in
     "s3 cp s3://"*" - "*) printf 'encrypted data\n' ;;
-    "s3api list-objects-v2 "*) printf 'None\n' ;;
+    "s3api list-objects-v2 "*)
+      if [ -n "${MOCK_OLD_KEYS:-}" ]; then
+        printf '%s\n' "${MOCK_OLD_KEYS}"
+      else
+        printf 'None\n'
+      fi
+      ;;
   esac
 }
 
@@ -109,6 +115,13 @@ run_backup \
 run_backup \
   COMPOSE_FILE="${TEST_DIR}/compose.yml" \
   PG_SERVICE="database" > "${TEST_DIR}/second.out"
+run_backup \
+  MOCK_OLD_KEYS="$(printf '%s\n' \
+    'backups/postgres/2025/12/libmanager_2025-12-01_120000_123.dump.gpg' \
+    'backups/postgres/2025/12/otherdb_2025-12-01_120000_123.dump.gpg' \
+    'backups/postgres/2025/12/libmanager_archive_2025-12-01_120000_123.dump.gpg' \
+    'backups/postgres/2025/12/libmanager_2025-12-01_120000_123.dump')"
+  > "${TEST_DIR}/retention.out"
 
 grep -q "compose -f ${TEST_DIR}/compose.yml exec -T database pg_dump" "${MOCK_LOG}"
 grep -q "compose -f ${TEST_DIR}/compose.yml exec -T database pg_restore --list" "${MOCK_LOG}"
@@ -116,6 +129,11 @@ grep -q "AWS_ACCESS_KEY_ID=fallback-access|AWS_SECRET_ACCESS_KEY=fallback-secret
 grep -q "TZ=UTC args=-d 30 days ago" "${MOCK_LOG}"
 grep -q "s3api list-objects-v2 .*--page-size 1000" "${MOCK_LOG}"
 grep -q "contains 1 pg_restore TOC lines" "${TEST_DIR}/first.out"
+if [ "$(grep -c '^s3 rm ' "${MOCK_LOG}")" -ne 1 ] ||
+  ! grep -Fq "s3 rm s3://test-bucket/backups/postgres/2025/12/libmanager_2025-12-01_120000_123.dump.gpg" "${MOCK_LOG}"; then
+  echo "Retention deleted keys outside this database's backup naming pattern" >&2
+  exit 1
+fi
 
 FIRST_KEY="$(grep 's3 cp ' "${MOCK_LOG}" | sed -n '1p')"
 SECOND_KEY="$(grep 's3 cp ' "${MOCK_LOG}" | sed -n '3p')"
