@@ -101,6 +101,21 @@ export default function PublicQrJoinPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    const cleanedPhone = phone.replace(/\D/g, "");
+    if (!/^[6-9]\d{9}$/.test(cleanedPhone)) {
+      setSubmitError("Enter a valid 10-digit Indian mobile number.");
+      return;
+    }
+    const cleanedWa = sameAsPhone ? cleanedPhone : whatsappPhone.replace(/\D/g, "");
+    if (!sameAsPhone && !/^[6-9]\d{9}$/.test(cleanedWa)) {
+      setSubmitError("Enter a valid 10-digit WhatsApp number or select Same as Phone.");
+      return;
+    }
+    const cleanedAadhaar = aadhaarNumber.replace(/\s+/g, "");
+    if (cleanedAadhaar && !/^\d{12}$/.test(cleanedAadhaar)) {
+      setSubmitError("Aadhaar number must be exactly 12 digits.");
+      return;
+    }
     if (!acceptedTerms && (branch?.termsAndConditions?.length ?? 0) > 0) {
       setSubmitError("Please accept the library terms and conditions.");
       return;
@@ -115,8 +130,8 @@ export default function PublicQrJoinPage() {
           skipAuthRefresh: true,
           body: JSON.stringify({
             name: name.trim(),
-            phone: phone.trim(),
-            whatsappPhone: sameAsPhone ? phone.trim() : whatsappPhone.trim() || phone.trim(),
+            phone: cleanedPhone,
+            whatsappPhone: cleanedWa,
             gender,
             dob: dob || null,
             email: email.trim() || null,
@@ -125,7 +140,7 @@ export default function PublicQrJoinPage() {
             address: address.trim() || null,
             qualification: qualification.trim() || null,
             examGoal: examGoal.trim() || null,
-            aadhaarNumber: aadhaarNumber.trim() || null,
+            aadhaarNumber: cleanedAadhaar || null,
             preferredShiftId: preferredShiftId || null,
             remarks: remarks.trim() || null,
           }),

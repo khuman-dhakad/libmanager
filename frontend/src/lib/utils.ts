@@ -16,12 +16,16 @@ export function formatInr(value: number | string | null | undefined): string {
 
 export function formatDateShort(isoDate: string | null | undefined): string {
   if (!isoDate) return "-";
-  const d = new Date(isoDate);
+  const normalized = /^\d{4}-\d{2}-\d{2}$/.test(isoDate)
+    ? `${isoDate}T00:00:00+05:30`
+    : isoDate;
+  const d = new Date(normalized);
   if (Number.isNaN(d.getTime())) return isoDate;
   return new Intl.DateTimeFormat("en-IN", {
     day: "2-digit",
     month: "short",
     year: "numeric",
+    timeZone: "Asia/Kolkata",
   }).format(d);
 }
 
