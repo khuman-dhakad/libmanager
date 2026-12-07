@@ -16,6 +16,7 @@ import { ArrowDownRight, ArrowUpRight, Check, Send, Users, X } from "lucide-reac
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { QueryErrorState } from "@/components/ui/query-error-state";
 import { NativeDialog } from "@/components/ui/dialog";
 import { Input, Label, Select } from "@/components/ui/form-controls";
 import { CollectDueModal } from "@/components/modals/CollectDueModal";
@@ -90,6 +91,27 @@ export default function DashboardOverviewPage() {
     queryFn: () => apiFetch<Shift[]>("/api/v1/settings/shifts"),
     enabled: Boolean(approveTarget),
   });
+
+  React.useEffect(() => {
+    if (!approveTarget) return;
+    const today = todayIsoDate();
+    setApproveStart(today);
+    setApproveEnd(addDaysIsoDate(today, 30));
+    setApproveSeatId("");
+    setApproveShiftIds([]);
+    setApproveMode("UPI");
+  }, [approveTarget]);
+
+  React.useEffect(() => {
+    if (approveTarget && shiftsQuery.data && approveShiftIds.length === 0) {
+      const firstActive = shiftsQuery.data.find((s) => s.active);
+      if (firstActive) {
+        setApproveShiftIds([firstActive.id]);
+        setApproveFee(String(firstActive.defaultFee));
+        setApprovePaid(String(firstActive.defaultFee));
+      }
+    }
+  }, [approveTarget, shiftsQuery.data, approveShiftIds.length]);
 
   const availableSeatsQuery = useQuery({
     queryKey: ["approve-seats", approveStart, approveEnd, approveShiftIds.join(",")],
@@ -172,6 +194,16 @@ export default function DashboardOverviewPage() {
 
   if (overviewQuery.isLoading) {
     return <p className="text-sm text-slate-500">Loading dashboard overview...</p>;
+  }
+  if (overviewQuery.isError) {
+    return (
+      <QueryErrorState
+        error={overviewQuery.error}
+        onRetry={() => {
+          void overviewQuery.refetch();
+        }}
+      />
+    );
   }
 
   return (
@@ -515,6 +547,14 @@ export default function DashboardOverviewPage() {
         <form
           onSubmit={(e) => {
             e.preventDefault();
+            if (approveShiftIds.length === 0) {
+              notify("Select at least one shift before approving.", "error");
+              return;
+            }
+            if (approveEnd < approveStart) {
+              notify("End date must be on or after start date.", "error");
+              return;
+            }
             approveMutation.mutate();
           }}
           className="space-y-4"
@@ -529,11 +569,20 @@ export default function DashboardOverviewPage() {
                     <input
                       type="checkbox"
                       checked={approveShiftIds.includes(s.id)}
-                      onChange={() =>
-                        setApproveShiftIds((prev) =>
-                          prev.includes(s.id) ? prev.filter((id) => id !== s.id) : [...prev, s.id]
-                        )
-                      }
+                      onChange={() => {
+                        const next = approveShiftIds.includes(s.id)
+                          ? approveShiftIds.filter((id) => id !== s.id)
+                          : [...approveShiftIds, s.id];
+                        setApproveShiftIds(next);
+                        setApproveSeatId("");
+                        if (shiftsQuery.data) {
+                          const sumFee = shiftsQuery.data
+                            .filter((sh) => next.includes(sh.id))
+                            .reduce((acc, sh) => acc + Number(sh.defaultFee), 0);
+                          setApproveFee(String(sumFee));
+                          setApprovePaid(String(sumFee));
+                        }
+                      }}
                     />
                     {s.name} ({formatInr(s.defaultFee)})
                   </label>
