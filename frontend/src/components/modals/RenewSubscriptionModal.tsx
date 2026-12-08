@@ -36,9 +36,14 @@ export function RenewSubscriptionModal({
   const [errorMsg, setErrorMsg] = React.useState<string | null>(null);
 
   React.useEffect(() => {
+    if (!open) return;
     const start = currentEndDate ? addDaysIsoDate(currentEndDate, 1) : todayIsoDate();
     setStartDate(start);
     setEndDate(addDaysIsoDate(start, 30));
+    setTotalFee("1000");
+    setAmountPaid("1000");
+    setPaymentMode("UPI");
+    setErrorMsg(null);
   }, [currentEndDate, open]);
 
   const renewMutation = useMutation({
@@ -80,6 +85,10 @@ export function RenewSubscriptionModal({
         onSubmit={(e) => {
           e.preventDefault();
           setErrorMsg(null);
+          if (endDate < startDate) {
+            setErrorMsg("New end date must be on or after start date.");
+            return;
+          }
           renewMutation.mutate();
         }}
         className="space-y-4"

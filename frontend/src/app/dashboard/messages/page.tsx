@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import Link from "next/link";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Megaphone, MessageSquare } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -58,8 +59,8 @@ export default function MessagesPage() {
         body: JSON.stringify({
           audienceSegment: selectedCategory,
           targetShiftId: selectedCategory === "Shift-wise Message" && targetShiftId ? targetShiftId : null,
-          title,
-          body,
+          title: title.trim(),
+          body: body.trim(),
         }),
       }),
     onSuccess: () => {
@@ -163,6 +164,14 @@ export default function MessagesPage() {
               <form
                 onSubmit={(e) => {
                   e.preventDefault();
+                  if (selectedCategory === "Shift-wise Message" && !targetShiftId) {
+                    notify("Please select a target shift.", "error");
+                    return;
+                  }
+                  if (!title.trim() || !body.trim()) {
+                    notify("Announcement title and message are required.", "error");
+                    return;
+                  }
                   publishMutation.mutate();
                 }}
                 className="space-y-3"
@@ -233,9 +242,9 @@ export default function MessagesPage() {
                   className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-900"
                 >
                   <span>Upgrade Required: {waBlockedDetail}</span>
-                  <a href="/dashboard/settings" className="font-semibold text-blue-700 underline">
+                  <Link href="/dashboard/settings" className="font-semibold text-blue-700 underline">
                     Upgrade Plan
-                  </a>
+                  </Link>
                 </div>
               ) : null}
               <form
@@ -250,7 +259,10 @@ export default function MessagesPage() {
                   <Select
                     id="wa-student"
                     value={waStudentId}
-                    onChange={(e) => setWaStudentId(e.target.value)}
+                    onChange={(e) => {
+                      setWaStudentId(e.target.value);
+                      setWaBlockedDetail(null);
+                    }}
                     required
                   >
                     <option value="">Choose student...</option>

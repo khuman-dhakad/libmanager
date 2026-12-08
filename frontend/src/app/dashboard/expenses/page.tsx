@@ -99,13 +99,23 @@ export default function ExpensesPage() {
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
+    const trimmedTitle = title.trim();
+    const parsedAmount = Number(amount);
+    if (!trimmedTitle) {
+      setErrorMsg("Expense title is required.");
+      return;
+    }
+    if (!Number.isFinite(parsedAmount) || parsedAmount <= 0) {
+      setErrorMsg("Enter a valid expense amount greater than 0.");
+      return;
+    }
     setSaving(true);
     setErrorMsg(null);
     try {
       const payload = {
-        title: title.trim(),
+        title: trimmedTitle,
         category,
-        amount: Number(amount),
+        amount: parsedAmount,
         paymentMode,
         expenseDate,
         notes: notes.trim() || null,
@@ -133,6 +143,9 @@ export default function ExpensesPage() {
   };
 
   const handleDelete = async (id: string) => {
+    if (typeof window !== "undefined" && !window.confirm("Delete this expense entry?")) {
+      return;
+    }
     try {
       await apiFetch(`/api/v1/expenses/${id}`, { method: "DELETE" });
       notify("Expense deleted");

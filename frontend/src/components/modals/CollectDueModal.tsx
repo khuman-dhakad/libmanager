@@ -33,7 +33,11 @@ export function CollectDueModal({
   const [errorMsg, setErrorMsg] = React.useState<string | null>(null);
 
   React.useEffect(() => {
+    if (!open) return;
     setAmountPaid(String(dueAmount));
+    setPaymentMode("UPI");
+    setRemarks("Due Clearance");
+    setErrorMsg(null);
   }, [dueAmount, open]);
 
   const mutation = useMutation({
@@ -71,6 +75,11 @@ export function CollectDueModal({
         onSubmit={(e) => {
           e.preventDefault();
           setErrorMsg(null);
+          const amt = Number(amountPaid);
+          if (!Number.isFinite(amt) || amt <= 0 || (dueAmount > 0 && amt > dueAmount)) {
+            setErrorMsg(`Enter a valid amount between 1 and ${dueAmount}.`);
+            return;
+          }
           mutation.mutate();
         }}
         className="space-y-4"

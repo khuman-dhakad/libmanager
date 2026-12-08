@@ -81,10 +81,16 @@ export function OtpLoginForm({
 
   const handleSendOtp = async (e: React.FormEvent) => {
     e.preventDefault();
+    const cleanedPhone = phone.replace(/\D/g, "").slice(-10);
+    if (!/^[6-9]\d{9}$/.test(cleanedPhone)) {
+      setError("Enter a valid 10-digit Indian mobile number.");
+      return;
+    }
+    setPhone(cleanedPhone);
     setError(null);
     setSubmitting(true);
     try {
-      await onSendOtp(phone);
+      await onSendOtp(cleanedPhone);
       setStep("OTP");
     } catch (err) {
       setError(err instanceof ApiError ? err.detail : "Unable to send OTP");
@@ -95,13 +101,18 @@ export function OtpLoginForm({
 
   const handleVerifyOtp = async (e: React.FormEvent) => {
     e.preventDefault();
+    const cleanedOtp = otp.replace(/\D/g, "");
+    if (cleanedOtp.length !== 6) {
+      setError("Enter the 6-digit OTP code.");
+      return;
+    }
     stopWebOtp();
     setError(null);
     setSubmitting(true);
     try {
       await onVerifyOtp({
         phone,
-        otp,
+        otp: cleanedOtp,
         ownerName: ownerName.trim() || undefined,
         libraryName: libraryName.trim() || undefined,
       });
@@ -214,6 +225,7 @@ export function OtpLoginForm({
                 stopWebOtp();
                 setStep("PHONE");
                 setOtp("");
+                setError(null);
               }}
               className="text-slate-600 hover:text-slate-900 underline cursor-pointer"
             >
