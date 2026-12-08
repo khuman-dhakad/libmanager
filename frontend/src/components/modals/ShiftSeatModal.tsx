@@ -29,9 +29,12 @@ export function ShiftSeatModal({
   const [errorMsg, setErrorMsg] = React.useState<string | null>(null);
 
   React.useEffect(() => {
-    if (open && initialStudentId) {
-      setSelectedStudentId(initialStudentId);
-    }
+    if (!open) return;
+    setSearchTerm("");
+    setSelectedStudentId(initialStudentId ?? "");
+    setTargetShiftIds([]);
+    setTargetSeatId("");
+    setErrorMsg(null);
   }, [open, initialStudentId]);
 
   const studentsQuery = useQuery({
@@ -83,6 +86,13 @@ export function ShiftSeatModal({
     enabled: open && Boolean(selectedStudentId) && targetShiftIds.length > 0,
   });
 
+  React.useEffect(() => {
+    if (!open || !availableSeatsQuery.data || !targetSeatId) return;
+    if (!availableSeatsQuery.data.some((s) => s.seatId === targetSeatId)) {
+      setTargetSeatId("");
+    }
+  }, [open, availableSeatsQuery.data, targetSeatId]);
+
   const shiftMutation = useMutation({
     mutationFn: () =>
       apiFetch(`/api/v1/students/${selectedStudentId}/shift-seat`, {
@@ -118,6 +128,18 @@ export function ShiftSeatModal({
         onSubmit={(e) => {
           e.preventDefault();
           setErrorMsg(null);
+          if (!selectedStudentId) {
+            setErrorMsg("Select a student to transfer.");
+            return;
+          }
+          if (targetShiftIds.length === 0) {
+            setErrorMsg("Select at least one target shift.");
+            return;
+          }
+          if (!targetSeatId) {
+            setErrorMsg("Select an available target seat.");
+            return;
+          }
           shiftMutation.mutate();
         }}
         className="space-y-4"
