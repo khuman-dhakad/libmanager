@@ -230,7 +230,7 @@ jobs:
             echo "Waiting for healthy backend & frontend..."
             for i in $(seq 1 30); do
               if docker compose -f docker-compose.prod.yml exec -T backend curl -fsS http://127.0.0.1:8080/actuator/health > /dev/null && \
-                 docker compose -f docker-compose.prod.yml exec -T frontend wget -q --spider http://127.0.0.1:3000/api/health; then
+                 docker compose -f docker-compose.prod.yml exec -T frontend wget -qO- http://127.0.0.1:3000/api/health > /dev/null; then
                 echo "Healthchecks passed."
                 docker image prune -f
                 exit 0
