@@ -42,14 +42,31 @@ export function AddFloatingStudentModal({
   const [sendWhatsAppReceipt, setSendWhatsAppReceipt] = React.useState(true);
   const [errorMsg, setErrorMsg] = React.useState<string | null>(null);
 
+  React.useEffect(() => {
+    if (!open) return;
+    setName("");
+    setPhone("");
+    setGender("MALE");
+    setCustomStartTime("08:00");
+    setCustomEndTime("16:00");
+    const today = todayIsoDate();
+    setStartDate(today);
+    setEndDate(addDaysIsoDate(today, 30));
+    setTotalFee("800");
+    setAmountPaid("800");
+    setPaymentMode("CASH");
+    setSendWhatsAppReceipt(true);
+    setErrorMsg(null);
+  }, [open]);
+
   const admitMutation = useMutation({
     mutationFn: () =>
       apiFetch("/api/v1/students/floating", {
         method: "POST",
         body: JSON.stringify({
-          name,
-          phone,
-          whatsappPhone: phone,
+          name: name.trim(),
+          phone: phone.replace(/\D/g, ""),
+          whatsappPhone: phone.replace(/\D/g, ""),
           gender,
           customStartTime,
           customEndTime,
@@ -87,6 +104,19 @@ export function AddFloatingStudentModal({
         onSubmit={(e) => {
           e.preventDefault();
           setErrorMsg(null);
+          const cleanedPhone = phone.replace(/\D/g, "");
+          if (!/^[6-9]\d{9}$/.test(cleanedPhone)) {
+            setErrorMsg("Enter a valid 10-digit Indian mobile number.");
+            return;
+          }
+          if (customEndTime <= customStartTime) {
+            setErrorMsg("End time must be after start time.");
+            return;
+          }
+          if (endDate < startDate) {
+            setErrorMsg("End date must be on or after start date.");
+            return;
+          }
           admitMutation.mutate();
         }}
         className="space-y-4"
