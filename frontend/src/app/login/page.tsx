@@ -4,11 +4,17 @@ import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { OtpLoginForm } from "@/components/auth/OtpLoginForm";
-import { apiFetch, storeAuthSession } from "@/lib/api";
+import { apiFetch, getStoredAccessToken, storeAuthSession } from "@/lib/api";
 import type { AuthSession } from "@/lib/types";
 
 export default function OwnerLoginPage() {
   const router = useRouter();
+
+  React.useEffect(() => {
+    if (getStoredAccessToken()) {
+      router.replace("/dashboard");
+    }
+  }, [router]);
 
   return (
     <main className="flex min-h-screen flex-col items-center justify-center bg-slate-100 px-4 py-10">

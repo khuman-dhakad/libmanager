@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { NativeDialog } from "@/components/ui/dialog";
 import { Input, Label, Select } from "@/components/ui/form-controls";
+import { QueryErrorState } from "@/components/ui/query-error-state";
 import { AddFixedStudentModal } from "@/components/modals/AddFixedStudentModal";
 import { ShiftSeatModal } from "@/components/modals/ShiftSeatModal";
 import { apiFetch } from "@/lib/api";
@@ -115,53 +116,83 @@ export default function SeatsPage() {
         </CardHeader>
 
         <CardContent className="space-y-6">
-          {(seatMapQuery.data?.floors ?? [])
-            .filter((f) => !floorFilter || f.floorId === floorFilter)
-            .map((floor) => {
-              const filteredSeats = floor.seats.filter((seat) => {
-                if (shiftFilter === "FULL_DAY" && seat.occupancyStatus !== "FULL_DAY") return false;
-                if (shiftFilter === "MULTI_SHIFT" && seat.occupants.length < 2) return false;
-                if (!search.trim()) return true;
-                const q = search.trim().toLowerCase();
-                return (
-                  seat.seatCode.toLowerCase().includes(q) ||
-                  seat.occupants.some((o) => o.studentName.toLowerCase().includes(q))
-                );
-              });
+          {seatMapQuery.isLoading ? (
+            <p className="py-8 text-center text-sm text-slate-500">Loading seat map...</p>
+          ) : seatMapQuery.isError ? (
+            <QueryErrorState error={seatMapQuery.error} onRetry={() => void seatMapQuery.refetch()} />
+          ) : (() => {
+            const visibleFloors = (seatMapQuery.data?.floors ?? [])
+              .filter((f) => !floorFilter || f.floorId === floorFilter)
+              .map((floor) => {
+                const filteredSeats = floor.seats.filter((seat) => {
+                  if (shiftFilter === "FULL_DAY" && seat.occupancyStatus !== "FULL_DAY") return false;
+                  if (shiftFilter === "MULTI_SHIFT" && seat.occupants.length < 2) return false;
+                  if (!search.trim()) return true;
+                  const q = search.trim().toLowerCase();
+                  return (
+                    seat.seatCode.toLowerCase().includes(q) ||
+                    seat.occupants.some((o) => o.studentName.toLowerCase().includes(q))
+                  );
+                });
+                return { floor, filteredSeats };
+              })
+              .filter(({ filteredSeats }) => filteredSeats.length > 0);
 
+            if (visibleFloors.length === 0) {
               return (
-                <section key={floor.floorId} className="space-y-3">
-                  <div className="flex items-center justify-between border-b border-slate-200 pb-2">
-                    <h2 className="text-base font-semibold text-slate-900">
-                      {floor.floorName} ({filteredSeats.length} seats)
-                    </h2>
-                  </div>
-
-                  <div className="grid grid-cols-4 gap-2 sm:grid-cols-8 md:grid-cols-10 lg:grid-cols-12">
-                    {filteredSeats.map((seat) => (
-                      <button
-                        key={seat.seatId}
-                        type="button"
-                        onClick={() => setSelectedSeat(seat)}
-                        title={
-                          seat.occupants.length > 0
-                            ? `${seat.seatCode}: ${seat.occupants.map((o) => `${o.studentName} (${o.shiftName})`).join(", ")}`
-                            : `${seat.seatCode}: Available`
-                        }
-                        className={`flex min-h-14 flex-col items-center justify-center rounded-lg border p-1.5 text-center transition-colors cursor-pointer ${
-                          STATUS_STYLE[seat.occupancyStatus]
-                        }`}
-                      >
-                        <span className="text-xs font-bold">{seat.seatCode}</span>
-                        <span className="mt-0.5 text-[10px] leading-tight opacity-80">
-                          {seat.occupants.length > 0 ? `${seat.occupants.length} shift` : "Free"}
-                        </span>
-                      </button>
-                    ))}
-                  </div>
-                </section>
+                <div className="rounded-xl border border-slate-200 bg-slate-50 py-10 text-center">
+                  <p className="text-sm text-slate-600">No seats match the current filter.</p>
+                  {(floorFilter || shiftFilter || search) ? (
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      className="mt-3"
+                      onClick={() => {
+                        setFloorFilter("");
+                        setShiftFilter("");
+                        setSearch("");
+                      }}
+                    >
+                      Reset Filters
+                    </Button>
+                  ) : null}
+                </div>
               );
-            })}
+            }
+
+            return visibleFloors.map(({ floor, filteredSeats }) => (
+              <section key={floor.floorId} className="space-y-3">
+                <div className="flex items-center justify-between border-b border-slate-200 pb-2">
+                  <h2 className="text-base font-semibold text-slate-900">
+                    {floor.floorName} ({filteredSeats.length} seats)
+                  </h2>
+                </div>
+
+                <div className="grid grid-cols-4 gap-2 sm:grid-cols-8 md:grid-cols-10 lg:grid-cols-12">
+                  {filteredSeats.map((seat) => (
+                    <button
+                      key={seat.seatId}
+                      type="button"
+                      onClick={() => setSelectedSeat(seat)}
+                      title={
+                        seat.occupants.length > 0
+                          ? `${seat.seatCode}: ${seat.occupants.map((o) => `${o.studentName} (${o.shiftName})`).join(", ")}`
+                          : `${seat.seatCode}: Available`
+                      }
+                      className={`flex min-h-14 flex-col items-center justify-center rounded-lg border p-1.5 text-center transition-colors cursor-pointer ${
+                        STATUS_STYLE[seat.occupancyStatus]
+                      }`}
+                    >
+                      <span className="text-xs font-bold">{seat.seatCode}</span>
+                      <span className="mt-0.5 text-[10px] leading-tight opacity-80">
+                        {seat.occupants.length > 0 ? `${seat.occupants.length} shift` : "Free"}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </section>
+            ));
+          })()}
         </CardContent>
       </Card>
 

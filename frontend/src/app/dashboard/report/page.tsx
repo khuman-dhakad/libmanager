@@ -10,28 +10,35 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/form-controls";
+import { QueryErrorState } from "@/components/ui/query-error-state";
 import { useToast } from "@/components/ui/toast";
 
 export default function DailyReportPage() {
   const { notify } = useToast();
   const [date, setDate] = React.useState(todayIsoDate());
   const [search, setSearch] = React.useState("");
+  const [debouncedSearch, setDebouncedSearch] = React.useState("");
   const [filterType, setFilterType] = React.useState<"ALL" | "FIXED" | "FLOATING">("ALL");
   const [exporting, setExporting] = React.useState<"pdf" | "csv" | null>(null);
 
+  React.useEffect(() => {
+    const timer = window.setTimeout(() => setDebouncedSearch(search.trim()), 250);
+    return () => window.clearTimeout(timer);
+  }, [search]);
+
   const reportQuery = useQuery({
     queryKey: ["daily-report", date],
-    queryFn: () => apiFetch<DailyReport>(`/api/v1/reports/daily?date=${date}`),
+    queryFn: () => apiFetch<DailyReport>(`/api/v1/reports/daily?date=${encodeURIComponent(date)}`),
   });
 
   const auditStudentsQuery = useQuery({
-    queryKey: ["report-audit-students", filterType, search],
+    queryKey: ["report-audit-students", filterType, debouncedSearch],
     queryFn: () => {
       const params = new URLSearchParams({
         filter: filterType === "FLOATING" ? "FLOATING" : "ALL",
         limit: "100",
       });
-      if (search.trim()) params.set("q", search.trim());
+      if (debouncedSearch) params.set("q", debouncedSearch);
       return apiFetch<CursorPage<StudentSummaryItem>>(`/api/v1/students?${params.toString()}`);
     },
   });
@@ -48,7 +55,7 @@ export default function DailyReportPage() {
     setExporting(format);
     try {
       await downloadWithAuth(
-        `/api/v1/reports/daily/export?date=${date}&format=${format}`,
+        `/api/v1/reports/daily/export?date=${encodeURIComponent(date)}&format=${format}`,
         `daily-report-${date}.${format}`
       );
       notify(`Downloaded ${format.toUpperCase()} report`);
@@ -78,6 +85,17 @@ export default function DailyReportPage() {
       return true;
     });
   }, [report?.activities, search, filterType]);
+
+  if (reportQuery.isError) {
+    return (
+      <QueryErrorState
+        error={reportQuery.error}
+        onRetry={() => {
+          void reportQuery.refetch();
+        }}
+      />
+    );
+  }
 
   return (
     <div className="space-y-6">

@@ -21,10 +21,22 @@ export default function AttendancePage() {
   const [shiftId, setShiftId] = React.useState("");
   const [enrollmentType, setEnrollmentType] = React.useState<"ALL" | EnrollmentType>("ALL");
   const [search, setSearch] = React.useState("");
+  const [debouncedSearch, setDebouncedSearch] = React.useState("");
   const [markModalOpen, setMarkModalOpen] = React.useState(false);
   const [qrModalOpen, setQrModalOpen] = React.useState(false);
   const [markStudentId, setMarkStudentId] = React.useState("");
   const [markShiftId, setMarkShiftId] = React.useState("");
+
+  React.useEffect(() => {
+    const timer = window.setTimeout(() => setDebouncedSearch(search.trim()), 250);
+    return () => window.clearTimeout(timer);
+  }, [search]);
+
+  React.useEffect(() => {
+    if (!markModalOpen) return;
+    setMarkStudentId("");
+    setMarkShiftId("");
+  }, [markModalOpen]);
 
   const shiftsQuery = useQuery({
     queryKey: ["settings-shifts"],
@@ -32,12 +44,12 @@ export default function AttendancePage() {
   });
 
   const attendanceQuery = useQuery({
-    queryKey: ["attendance", date, shiftId, enrollmentType, search],
+    queryKey: ["attendance", date, shiftId, enrollmentType, debouncedSearch],
     queryFn: () => {
       const params = new URLSearchParams({ date, limit: "100" });
       if (shiftId) params.set("shiftId", shiftId);
       if (enrollmentType !== "ALL") params.set("enrollmentType", enrollmentType);
-      if (search.trim()) params.set("search", search.trim());
+      if (debouncedSearch) params.set("search", debouncedSearch);
       return apiFetch<CursorPage<AttendanceItem>>(`/api/v1/attendance?${params.toString()}`);
     },
   });
@@ -100,7 +112,17 @@ export default function AttendancePage() {
           </Button>
           <Button
             variant="outline"
-            onClick={() => downloadWithAuth(`/api/v1/attendance/export?date=${date}`, `attendance-${date}.csv`)}
+            onClick={async () => {
+              try {
+                await downloadWithAuth(
+                  `/api/v1/attendance/export?date=${encodeURIComponent(date)}`,
+                  `attendance-${date}.csv`
+                );
+                notify("Attendance CSV downloaded.");
+              } catch (err) {
+                notify(err instanceof ApiError ? err.detail : "CSV export failed", "error");
+              }
+            }}
           >
             <Download className="h-4 w-4" />
             Download CSV
@@ -241,6 +263,10 @@ export default function AttendancePage() {
         <form
           onSubmit={(e) => {
             e.preventDefault();
+            if (!markStudentId) {
+              notify("Select a student first.", "error");
+              return;
+            }
             checkInMutation.mutate();
           }}
           className="space-y-4"
