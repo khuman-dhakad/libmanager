@@ -69,6 +69,7 @@ jobs:
         env:
           NEXT_PUBLIC_API_URL: http://localhost:8080
           NEXT_PUBLIC_SITE_URL: http://localhost:3000
+          NEXT_OUTPUT_MODE: standalone
         run: pnpm build
 
   playwright-e2e:

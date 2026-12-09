@@ -8,7 +8,10 @@ COPY pom.xml .
 RUN mvn -B dependency:go-offline
 
 COPY src ./src
-RUN mvn -B clean package -DskipTests && mv target/*.jar /build/app.jar
+RUN mvn -B clean package -DskipTests \
+    && JAR_FILE="$(find target -maxdepth 1 -type f -name '*.jar' ! -name '*.original' | head -n 1)" \
+    && test -n "$JAR_FILE" \
+    && mv "$JAR_FILE" /build/app.jar
 
 # ==============================================================================
 # Stage 2: Minimal hardened Java 21 JRE runtime (ZGC tuned for 2-4 GB VPS)
