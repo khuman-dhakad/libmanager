@@ -30,6 +30,10 @@ export function NativeDialog({
   const titleId = React.useId();
   const descId = React.useId();
   const pressedOutsideRef = React.useRef(false);
+  const onCloseRef = React.useRef(onClose);
+  React.useEffect(() => {
+    onCloseRef.current = onClose;
+  }, [onClose]);
 
   React.useEffect(() => {
     const dialog = dialogRef.current;
@@ -48,7 +52,7 @@ export function NativeDialog({
 
     const handleClose = () => {
       dialog.returnValue = "";
-      onClose();
+      onCloseRef.current();
     };
 
     const isOutside = (e: PointerEvent) => {
@@ -75,7 +79,7 @@ export function NativeDialog({
       dialog.removeEventListener("pointerdown", handlePointerDown);
       dialog.removeEventListener("pointerup", handlePointerUp);
     };
-  }, [onClose]);
+  }, []);
 
   const sizeClass =
     size === "drawer"
