@@ -154,6 +154,10 @@ export default function StudentPwaPage() {
     setStudentAccessToken(null);
     setAuthed(false);
     setIdCard(null);
+    setReceipts([]);
+    setAnnouncements([]);
+    setQrToken("");
+    setLastCheckInAt(null);
   };
 
   const idEndDate = idCard?.endDate ?? null;
@@ -174,29 +178,31 @@ export default function StudentPwaPage() {
 
   if (!authed) {
     return (
-      <OtpLoginForm
-        title="Student Portal Login"
-        subtitle="Sign in with your registered mobile number OTP to view your Digital ID, check in via QR, and download fee receipts."
-        onSendOtp={async (phone) => {
-          await apiFetch("/api/v1/student-portal/auth/send-otp", {
-            method: "POST",
-            skipAuthRefresh: true,
-            body: JSON.stringify({ phone }),
-          });
-        }}
-        onVerifyOtp={async ({ phone, otp }) => {
-          const tokens = await apiFetch<{ accessToken: string }>(
-            "/api/v1/student-portal/auth/verify-otp",
-            {
+      <main className="flex min-h-dvh items-center justify-center bg-slate-50 px-4 py-10">
+        <OtpLoginForm
+          title="Student Portal Login"
+          subtitle="Sign in with your registered mobile number OTP to view your Digital ID, check in via QR, and download fee receipts."
+          onSendOtp={async (phone) => {
+            await apiFetch("/api/v1/student-portal/auth/send-otp", {
               method: "POST",
               skipAuthRefresh: true,
-              body: JSON.stringify({ phone, otp }),
-            }
-          );
-          setStudentAccessToken(tokens.accessToken);
-          await loadPortalData();
-        }}
-      />
+              body: JSON.stringify({ phone }),
+            });
+          }}
+          onVerifyOtp={async ({ phone, otp }) => {
+            const tokens = await apiFetch<{ accessToken: string }>(
+              "/api/v1/student-portal/auth/verify-otp",
+              {
+                method: "POST",
+                skipAuthRefresh: true,
+                body: JSON.stringify({ phone, otp }),
+              }
+            );
+            setStudentAccessToken(tokens.accessToken);
+            await loadPortalData();
+          }}
+        />
+      </main>
     );
   }
 
