@@ -24,6 +24,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input, Label, Select, Textarea } from "@/components/ui/form-controls";
 import { NativeDialog } from "@/components/ui/dialog";
+import { QueryErrorState } from "@/components/ui/query-error-state";
 import { useToast } from "@/components/ui/toast";
 
 const EXPENSE_CATEGORIES: ExpenseCategory[] = [
@@ -202,6 +203,17 @@ export default function ExpensesPage() {
           </CardContent>
         </Card>
       </div>
+    );
+  }
+
+  if (expensesQuery.isError && !isFeatureLocked) {
+    return (
+      <QueryErrorState
+        error={expensesQuery.error}
+        onRetry={() => {
+          void expensesQuery.refetch();
+        }}
+      />
     );
   }
 

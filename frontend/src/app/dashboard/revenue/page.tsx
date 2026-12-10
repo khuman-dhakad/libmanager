@@ -22,6 +22,7 @@ import { formatDateShort, formatInr, todayIsoDate } from "@/lib/utils";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/form-controls";
+import { QueryErrorState } from "@/components/ui/query-error-state";
 
 const MODES: PaymentMode[] = ["UPI", "CASH", "BANK_TRANSFER", "CARD"];
 const PIE_COLORS = ["#2563eb", "#059669", "#7c3aed", "#f59e0b"];
@@ -29,12 +30,18 @@ const PIE_COLORS = ["#2563eb", "#059669", "#7c3aed", "#f59e0b"];
 export default function RevenuePage() {
   const [month, setMonth] = React.useState(todayIsoDate().slice(0, 7));
   const [search, setSearch] = React.useState("");
+  const [debouncedSearch, setDebouncedSearch] = React.useState("");
+
+  React.useEffect(() => {
+    const timer = window.setTimeout(() => setDebouncedSearch(search.trim()), 250);
+    return () => window.clearTimeout(timer);
+  }, [search]);
 
   const revenueQuery = useQuery({
-    queryKey: ["revenue", month, search],
+    queryKey: ["revenue", month, debouncedSearch],
     queryFn: () => {
       const params = new URLSearchParams({ month });
-      if (search.trim()) params.set("search", search.trim());
+      if (debouncedSearch) params.set("search", debouncedSearch);
       return apiFetch<MonthlyRevenueSummary>(`/api/v1/revenue/summary?${params.toString()}`);
     },
     retry: (count, err) => !(err instanceof ApiError && err.status === 403) && count < 1,
@@ -61,7 +68,18 @@ export default function RevenuePage() {
   );
 
   if (isLocked) {
+    if (revenueQuery.isError && !isLocked) {
     return (
+      <QueryErrorState
+        error={revenueQuery.error}
+        onRetry={() => {
+          void revenueQuery.refetch();
+        }}
+      />
+    );
+  }
+
+  return (
       <div className="space-y-6">
         <div>
           <h1 className="text-xl font-bold text-slate-900">Revenue Analytics</h1>
@@ -92,6 +110,17 @@ export default function RevenuePage() {
           </CardContent>
         </Card>
       </div>
+    );
+  }
+
+  if (revenueQuery.isError && !isLocked) {
+    return (
+      <QueryErrorState
+        error={revenueQuery.error}
+        onRetry={() => {
+          void revenueQuery.refetch();
+        }}
+      />
     );
   }
 
