@@ -147,7 +147,7 @@ export default function SettingsPage() {
       </div>
 
       {/* Top Grid: Active Plan + WhatsApp Quota */}
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+      <div id="plans" className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <Card>
           <CardHeader className="flex flex-row items-start justify-between gap-2">
             <div>
@@ -172,7 +172,10 @@ export default function SettingsPage() {
               <span className="text-sm text-slate-600">
                 Seat Bracket:{" "}
                 <strong className="text-slate-900">
-                  {profile?.seatBracket?.replace("SEATS_", "").replace("_", "–") ?? "1–50"} seats
+                  {profile?.seatBracket === "SEATS_201_PLUS"
+                    ? "201+"
+                    : (profile?.seatBracket?.replace("SEATS_", "").replace("_", "–") ?? "1–50")}{" "}
+                  seats
                 </strong>
               </span>
             </div>
