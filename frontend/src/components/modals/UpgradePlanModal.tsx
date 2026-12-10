@@ -32,7 +32,7 @@ export function UpgradePlanModal({
             Close
           </Button>
           <Link
-            href="/dashboard/settings"
+            href="/dashboard/settings#plans"
             onClick={onClose}
             className="inline-flex min-h-11 items-center rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
           >
