@@ -33,6 +33,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input, Label, Select, Textarea } from "@/components/ui/form-controls";
 import { NativeDialog } from "@/components/ui/dialog";
+import { QueryErrorState } from "@/components/ui/query-error-state";
 import { useToast } from "@/components/ui/toast";
 
 type ProfileTab =
@@ -611,6 +612,18 @@ function ProfileContent() {
     currentBranch && typeof window !== "undefined"
       ? `${window.location.origin}/join/${currentBranch.qrRegistrationSlug}`
       : "";
+
+  if (profileQuery.isError || branchesQuery.isError) {
+    return (
+      <QueryErrorState
+        error={profileQuery.error ?? branchesQuery.error}
+        onRetry={() => {
+          void profileQuery.refetch();
+          void branchesQuery.refetch();
+        }}
+      />
+    );
+  }
 
   return (
     <div className="space-y-6">

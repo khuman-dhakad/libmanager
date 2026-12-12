@@ -93,6 +93,7 @@ export function BlogIndexClient({ guides }: { guides: BlogCardSummary[] }) {
           </label>
           <Input
             id="blog-search"
+            type="search"
             placeholder="Search library guides, WhatsApp scripts, AC cost..."
             value={query}
             onChange={(e) => setQuery(e.target.value)}
@@ -133,9 +134,22 @@ export function BlogIndexClient({ guides }: { guides: BlogCardSummary[] }) {
       </div>
 
       {filtered.length === 0 ? (
-        <p className="py-10 text-center text-sm text-slate-500">
-          No guides match that filter. Reset filters above to view all playbooks.
-        </p>
+        <div className="py-10 text-center">
+          <p className="text-sm text-slate-500">
+            No guides match that filter. Reset filters to view all playbooks.
+          </p>
+          <button
+            type="button"
+            onClick={() => {
+              setSelectedCategory("ALL");
+              setSelectedLang("ALL");
+              setQuery("");
+            }}
+            className="mt-3 rounded-lg border border-slate-300 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
+          >
+            Reset filters
+          </button>
+        </div>
       ) : null}
     </div>
   );

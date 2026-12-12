@@ -18,7 +18,12 @@ export function PublicFooter() {
               Built for Indian private self-study libraries and reading rooms. Zero shift clashes,
               AES-256 encrypted Aadhaar KYC, DPDP 2023 compliant, and ₹59/mo entry pricing.
             </p>
-            <p className="text-xs text-slate-400">Support: {SUPPORT_EMAIL}</p>
+            <p className="text-xs text-slate-400">
+              Support:{" "}
+              <a href={`mailto:${SUPPORT_EMAIL}`} className="underline hover:text-white">
+                {SUPPORT_EMAIL}
+              </a>
+            </p>
           </div>
 
           <div>
@@ -86,6 +91,14 @@ export function PublicFooter() {
                   className="hover:text-white"
                 >
                   लाइब्रेरी AC बिजली बिल कैलकुलेशन
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/guides/digital-qr-attendance-vs-paper-register"
+                  className="hover:text-white"
+                >
+                  Digital QR Attendance vs Paper Register
                 </Link>
               </li>
             </ul>
