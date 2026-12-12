@@ -18,7 +18,7 @@ export default function robots(): MetadataRoute.Robots {
           "/dpa",
           "/cookie-policy",
         ],
-        disallow: ["/dashboard/", "/student", "/join/", "/api/"],
+        disallow: ["/dashboard/", "/student", "/join/", "/login", "/api/"],
       },
     ],
     sitemap: `${SITE_URL}/sitemap.xml`,
