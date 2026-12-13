@@ -56,7 +56,8 @@ export function ProfitCalculatorClient() {
                 min={10}
                 max={1000}
                 value={totalSeats}
-                onChange={(e) => setTotalSeats(Math.max(1, Number(e.target.value) || 0))}
+                onChange={(e) => setTotalSeats(Math.max(0, Number(e.target.value) || 0))}
+                onBlur={() => setTotalSeats((v) => Math.max(1, Math.min(1000, v || 1)))}
               />
             </div>
             <div>
@@ -102,7 +103,8 @@ export function ProfitCalculatorClient() {
                 max={4}
                 step={0.1}
                 value={avgShiftsPerSeat}
-                onChange={(e) => setAvgShiftsPerSeat(Math.max(1, Math.min(4, Number(e.target.value) || 1)))}
+                onChange={(e) => setAvgShiftsPerSeat(Number(e.target.value) || 0)}
+                onBlur={() => setAvgShiftsPerSeat((v) => Math.max(1, Math.min(4, v || 1)))}
               />
               <p className="mt-1 text-xs text-slate-500">
                 Tip: Stacking Morning + Evening shifts pushes multiplier from 1.0x to 2.2x+.
