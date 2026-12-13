@@ -17,17 +17,20 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   const staticEntries: MetadataRoute.Sitemap = staticPaths.map((entry) => ({
     url: `${SITE_URL}${entry.path}`,
-    lastModified: new Date("2026-11-25T00:00:00Z"),
+    lastModified: new Date("2026-12-13T00:00:00Z"),
     changeFrequency: entry.changeFrequency,
     priority: entry.priority,
   }));
 
-  const guideEntries: MetadataRoute.Sitemap = getAllGuides().map((g) => ({
-    url: `${SITE_URL}/guides/${g.frontmatter.slug}`,
-    lastModified: new Date(g.frontmatter.updatedAt),
-    changeFrequency: "monthly",
-    priority: 0.8,
-  }));
+  const guideEntries: MetadataRoute.Sitemap = getAllGuides().map((g) => {
+    const parsed = new Date(g.frontmatter.updatedAt);
+    return {
+      url: `${SITE_URL}/guides/${g.frontmatter.slug}`,
+      lastModified: Number.isNaN(parsed.getTime()) ? new Date("2026-12-13T00:00:00Z") : parsed,
+      changeFrequency: "monthly",
+      priority: 0.8,
+    };
+  });
 
   return [...staticEntries, ...guideEntries];
 }
