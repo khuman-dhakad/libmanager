@@ -1,8 +1,12 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import { AppProviders } from "@/components/providers/AppProviders";
 import { SITE_URL, SITE_NAME } from "@/lib/seo";
 import "./globals.css";
+
+export const viewport: Viewport = {
+  themeColor: "#2563eb",
+};
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -13,6 +17,11 @@ export const metadata: Metadata = {
   description:
     "All-in-one cloud SaaS for private self-study libraries and reading rooms in India. Shift-wise clash-free seat maps, floating admissions, QR attendance, automated WhatsApp PDF receipts, and multi-branch profit analytics starting at ₹59/mo.",
   manifest: "/manifest.webmanifest",
+  appleWebApp: {
+    capable: true,
+    title: SITE_NAME,
+    statusBarStyle: "default",
+  },
   openGraph: {
     type: "website",
     locale: "en_IN",
