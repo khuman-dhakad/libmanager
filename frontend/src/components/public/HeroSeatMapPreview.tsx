@@ -144,7 +144,10 @@ export function HeroSeatMapPreview() {
       </div>
 
       {/* Selected Seat Status Strip */}
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-slate-50 px-3.5 py-2.5 text-xs">
+      <div
+        aria-live="polite"
+        className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-slate-50 px-3.5 py-2.5 text-xs"
+      >
         <span className="font-semibold text-slate-900">
           Desk {inspected.code}: <span className="font-normal text-slate-700">{inspected.holder}</span>
         </span>

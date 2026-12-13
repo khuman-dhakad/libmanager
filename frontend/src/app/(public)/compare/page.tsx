@@ -37,7 +37,7 @@ const ROWS = [
   },
   {
     feature: "QR Code Self-Registration & Attendance",
-    libmanager: "Instant `/join/slug` branch QR onboarding + Student PWA desk check-in",
+    libmanager: "Instant /join/slug branch QR onboarding + Student PWA desk check-in",
     manual: "Paper register proxy signing",
     legacy: "Biometric hardware lock-in (₹15,000+ upfront)",
   },

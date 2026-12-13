@@ -1,5 +1,5 @@
 export const SITE_URL =
-  process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/+$/, "") || "https://libmanager.in";
+  process.env.NEXT_PUBLIC_SITE_URL?.trim().replace(/\/+$/, "") || "https://libmanager.in";
 
 export const SITE_NAME = "LibManager";
 export const ORGANIZATION_LEGAL_NAME = "LibManager Technologies Private Limited";
