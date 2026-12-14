@@ -105,9 +105,6 @@ export function PublicHeader() {
 
   return (
     <header ref={headerRef} className={`site-header${isWide ? " is-wide" : ""}`}>
-      <a href="#main-content" className="visually-hidden rounded bg-blue-600 px-3 py-2 text-white">
-        Skip to main content
-      </a>
       <div ref={innerRef} className="header-inner">
         <Link href="/" className="flex items-center gap-2 text-lg font-bold text-slate-900">
           <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-600 text-white">
