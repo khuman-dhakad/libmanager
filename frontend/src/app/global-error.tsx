@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import Link from "next/link";
 import * as Sentry from "@sentry/nextjs";
 
 export default function GlobalError({
@@ -24,13 +25,21 @@ export default function GlobalError({
           <p className="mt-2 text-sm text-slate-600">
             An unexpected error occurred and has been recorded for diagnostics.
           </p>
-          <button
-            type="button"
-            onClick={reset}
-            className="mt-4 inline-flex min-h-11 items-center rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700"
-          >
-            Try Again
-          </button>
+          <div className="mt-4 flex items-center justify-center gap-3">
+            <button
+              type="button"
+              onClick={reset}
+              className="inline-flex min-h-11 items-center rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 cursor-pointer"
+            >
+              Try Again
+            </button>
+            <Link
+              href="/"
+              className="inline-flex min-h-11 items-center rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+            >
+              Go Home
+            </Link>
+          </div>
         </div>
       </body>
     </html>
