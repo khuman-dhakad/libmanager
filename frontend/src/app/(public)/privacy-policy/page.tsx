@@ -51,7 +51,7 @@ export default function PrivacyPolicyPage() {
               <strong>Library Owner / Study Hall Organization</strong> acts as the{" "}
               <em>Data Fiduciary</em> under Section 2(i) of India&apos;s Digital Personal Data
               Protection Act, 2023 (and Data Controller under GDPR). The Library Owner determines the
-              purpose and lawful basis (notice + verifiable consent or legitimate Legitimate Uses)
+              purpose and lawful basis (notice + verifiable consent or legitimate uses)
               for collecting student profiles, parent contacts, and optional KYC documents.
             </li>
             <li>
