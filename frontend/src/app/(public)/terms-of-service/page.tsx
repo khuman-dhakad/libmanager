@@ -120,7 +120,11 @@ export default function TermsOfServicePage() {
             Delhi.
           </p>
           <p className="text-xs text-slate-500">
-            Questions? Contact <span className="font-medium text-slate-800">{SUPPORT_EMAIL}</span>.
+            Questions? Contact{" "}
+            <a href={`mailto:${SUPPORT_EMAIL}`} className="font-medium text-blue-700 underline">
+              {SUPPORT_EMAIL}
+            </a>
+            .
           </p>
         </section>
       </article>
