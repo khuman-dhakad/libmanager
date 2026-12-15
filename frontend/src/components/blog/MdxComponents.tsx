@@ -101,6 +101,9 @@ export function createMdxComponents() {
     p: (props: React.HTMLAttributes<HTMLParagraphElement>) => (
       <p {...props} className="my-4 text-base leading-7 text-slate-700" />
     ),
+    a: (props: React.AnchorHTMLAttributes<HTMLAnchorElement>) => (
+      <a {...props} className="font-medium text-blue-600 underline hover:text-blue-700" />
+    ),
     ul: (props: React.HTMLAttributes<HTMLUListElement>) => (
       <ul {...props} className="my-4 list-disc space-y-2 pl-6 text-slate-700" />
     ),

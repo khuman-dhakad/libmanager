@@ -78,6 +78,10 @@ export default function CookiePolicyPage() {
             revokes your refresh token in Redis on the server. For further details see our{" "}
             <Link href="/privacy-policy" className="text-blue-600 underline">
               Privacy Policy
+            </Link>{" "}
+            and{" "}
+            <Link href="/terms-of-service" className="text-blue-600 underline">
+              Terms of Service
             </Link>
             .
           </p>

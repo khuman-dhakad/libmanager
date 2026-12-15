@@ -155,8 +155,10 @@ export default function DpaPage() {
             later than <strong>72 hours</strong> via registered owner phone/email, providing
             affected scope, containment actions, and assistance required for regulatory reporting
             to the Data Protection Board of India or CERT-In. Contact{" "}
-            <span className="font-medium text-blue-700">{GRIEVANCE_EMAIL}</span> for executed PDF
-            counter-signatures.
+            <a href={`mailto:${GRIEVANCE_EMAIL}`} className="font-medium text-blue-700 underline">
+              {GRIEVANCE_EMAIL}
+            </a>{" "}
+            for executed PDF counter-signatures.
           </p>
         </section>
       </article>
