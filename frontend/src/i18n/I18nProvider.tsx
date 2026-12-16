@@ -54,16 +54,24 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
   const [locale, setLocaleState] = React.useState<SupportedLocale>("en");
 
   React.useEffect(() => {
-    const saved = window.localStorage.getItem(STORAGE_KEY) as SupportedLocale | null;
-    if (saved && saved in MESSAGES) {
-      setLocaleState(saved);
-      document.documentElement.lang = saved;
+    try {
+      const saved = window.localStorage.getItem(STORAGE_KEY) as SupportedLocale | null;
+      if (saved && saved in MESSAGES) {
+        setLocaleState(saved);
+        document.documentElement.lang = saved;
+      }
+    } catch {
+      // Ignore storage access errors in restricted webviews
     }
   }, []);
 
   const setLocale = React.useCallback((next: SupportedLocale) => {
     setLocaleState(next);
-    window.localStorage.setItem(STORAGE_KEY, next);
+    try {
+      window.localStorage.setItem(STORAGE_KEY, next);
+    } catch {
+      // Ignore storage write errors in restricted webviews
+    }
     document.documentElement.lang = next;
   }, []);
 
