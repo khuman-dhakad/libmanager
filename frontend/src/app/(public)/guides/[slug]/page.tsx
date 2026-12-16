@@ -161,7 +161,7 @@ export default async function GuideArticlePage({
           </aside>
 
           {/* Rendered MDX Article */}
-          <article className="min-w-0 lg:col-span-8">
+          <article lang={guide.frontmatter.language} className="min-w-0 lg:col-span-8">
             {content}
             <TrialCta />
           </article>
