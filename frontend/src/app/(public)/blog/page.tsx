@@ -8,6 +8,13 @@ export const metadata: Metadata = {
   title: "Blog & Guides (English & हिन्दी) — Study Library Operations",
   description:
     "In-depth operational guides in English and Hindi for Indian study library owners: startup budget, shift seat mapping, AC electricity bill calculation, and WhatsApp fee collection.",
+  keywords: [
+    "study library management india",
+    "reading room software",
+    "shift seat management",
+    "whatsapp library fee reminder",
+    "library ac electricity cost",
+  ],
   alternates: { canonical: canonicalUrl("/blog") },
 };
 
