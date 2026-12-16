@@ -41,9 +41,16 @@ function extractToc(markdownBody: string): TocHeading[] {
   const lines = markdownBody.split(/\r?\n/);
   const headings: TocHeading[] = [];
   const used = new Map<string, number>();
+  let inFence = false;
 
   for (const line of lines) {
-    const match = /^(#{2,3})\s+(.+)$/.exec(line.trim());
+    const trimmed = line.trim();
+    if (trimmed.startsWith("```") || trimmed.startsWith("~~~")) {
+      inFence = !inFence;
+      continue;
+    }
+    if (inFence) continue;
+    const match = /^(#{2,3})\s+(.+)$/.exec(trimmed);
     if (!match) continue;
     const level = match[1]!.length as 2 | 3;
     const rawText = match[2]!.trim().replace(/[*_`]/g, "");

@@ -115,7 +115,11 @@ export default function PricingPage() {
       </section>
 
       {/* Searchable FAQ Accordion */}
-      <section aria-labelledby="pricing-faq-heading" className="mx-auto max-w-4xl px-4 pb-16 sm:px-6">
+      <section
+        id="faq"
+        aria-labelledby="pricing-faq-heading"
+        className="mx-auto max-w-4xl scroll-mt-24 px-4 pb-16 sm:px-6"
+      >
         <h2 id="pricing-faq-heading" className="text-2xl font-bold text-slate-900">
           Pricing &amp; Billing FAQ
         </h2>
