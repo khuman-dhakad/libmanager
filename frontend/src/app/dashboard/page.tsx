@@ -208,7 +208,7 @@ export default function DashboardOverviewPage() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-bold tracking-tight text-slate-900">{tDash("totalStudents").split(" ")[0] ? "Library Overview" : "Dashboard"}</h1>
+      <h1 className="text-2xl font-bold tracking-tight text-slate-900">Library Overview</h1>
 
       {/* 4 Primary KPI Cards */}
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">

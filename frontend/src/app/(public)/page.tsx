@@ -23,6 +23,13 @@ export const metadata: Metadata = {
   title: "LibManager — Self-Study Library & Reading Room Management SaaS India",
   description:
     "Manage shift-based study hall seats, floating admissions, QR attendance, automated WhatsApp PDF receipts, and multi-branch profits starting at ₹59/mo.",
+  keywords: [
+    "self study library software india",
+    "reading room management system",
+    "library seat management software",
+    "whatsapp library fee receipt",
+    "study hall management app",
+  ],
   alternates: { canonical: canonicalUrl("/") },
 };
 

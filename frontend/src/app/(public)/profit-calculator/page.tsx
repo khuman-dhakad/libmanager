@@ -8,6 +8,12 @@ export const metadata: Metadata = {
   title: "Library Profit & ROI Calculator India",
   description:
     "Calculate monthly net profit, shift-stacking multiplier revenue, electricity costs, and payback period for your private self-study library in India.",
+  keywords: [
+    "library profit calculator india",
+    "study hall roi calculator",
+    "reading room electricity cost",
+    "study library business profit",
+  ],
   alternates: { canonical: canonicalUrl("/profit-calculator") },
 };
 
@@ -45,13 +51,13 @@ export default function ProfitCalculatorPage() {
               href="/guides/how-to-start-private-study-library-india"
               className="text-sm font-semibold text-blue-600 hover:underline"
             >
-              Read: Complete Guide to Starting a Study Library in India →
+              Read: Complete Guide to Starting a Study Library in India <span aria-hidden="true">→</span>
             </Link>
             <Link
               href="/guides/library-ac-electricity-bill-calculation"
               className="text-sm font-semibold text-blue-600 hover:underline"
             >
-              Read: लाइब्रेरी AC बिजली बिल कैलकुलेशन →
+              Read: लाइब्रेरी AC बिजली बिल कैलकुलेशन <span aria-hidden="true">→</span>
             </Link>
           </div>
         </div>

@@ -48,8 +48,9 @@ test.describe("Fixed Admission Clash Prevention, Floating Admission & Atomic Sea
     const shifts = (await shiftsRes.json()) as Array<{ id: string; name: string }>;
     const morningShift = shifts.find((s) => s.name === "Morning")!;
 
-    const today = new Date().toISOString().slice(0, 10);
-    const endDay = new Date(Date.now() + 30 * 86_400_000).toISOString().slice(0, 10);
+    const istOffsetMs = 5.5 * 3_600_000;
+    const today = new Date(Date.now() + istOffsetMs).toISOString().slice(0, 10);
+    const endDay = new Date(Date.now() + istOffsetMs + 30 * 86_400_000).toISOString().slice(0, 10);
     const clashResponse = await page.request.post(`${apiBase}/api/v1/students/fixed`, {
       headers: {
         Authorization: `Bearer ${accessToken}`,
