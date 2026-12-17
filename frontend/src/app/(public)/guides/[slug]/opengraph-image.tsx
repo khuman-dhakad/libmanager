@@ -1,6 +1,7 @@
 import { ImageResponse } from "next/og";
 import { getGuideBySlug } from "@/lib/guides";
 
+export const alt = "LibManager Study Library Playbook";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -19,7 +20,8 @@ export default async function GuideOpenGraphImage({
         .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
         .join(" ") ?? "LibManager Study Library Playbook"
     : rawTitle;
-  const category = guide?.frontmatter.category ?? "Reading Room Guide";
+  const rawCategory = guide?.frontmatter.category ?? "Reading Room Guide";
+  const category = /[^\x20-\x7E]/.test(rawCategory) ? "Reading Room Guide" : rawCategory;
 
   return new ImageResponse(
     (
