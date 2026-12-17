@@ -276,6 +276,7 @@ export function SeatBracketPricingSection() {
 
                 <Link
                   href="/login"
+                  aria-label={`Start 30-Day Free Pro Trial — ${plan.name} plan`}
                   className={`inline-flex min-h-11 w-full items-center justify-center rounded-xl px-4 py-2.5 text-sm font-semibold transition-colors ${
                     plan.popular
                       ? "bg-blue-600 text-white hover:bg-blue-700"
