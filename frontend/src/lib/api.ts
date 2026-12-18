@@ -28,23 +28,38 @@ export class ApiError extends Error {
   }
 }
 
-export function getStoredAccessToken(): string | null {
+function readStorage(key: string): string | null {
   if (typeof window === "undefined") return null;
-  return window.localStorage.getItem(ACCESS_TOKEN_KEY);
+  try {
+    return window.localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+function writeStorage(key: string, value: string | null): void {
+  if (typeof window === "undefined") return;
+  try {
+    if (value === null) {
+      window.localStorage.removeItem(key);
+    } else {
+      window.localStorage.setItem(key, value);
+    }
+  } catch {
+    // Ignore storage quota / security errors in restricted webviews
+  }
+}
+
+export function getStoredAccessToken(): string | null {
+  return readStorage(ACCESS_TOKEN_KEY);
 }
 
 export function getStoredBranchId(): string | null {
-  if (typeof window === "undefined") return null;
-  return window.localStorage.getItem(BRANCH_ID_KEY);
+  return readStorage(BRANCH_ID_KEY);
 }
 
 export function setStoredBranchId(branchId: string | null): void {
-  if (typeof window === "undefined") return;
-  if (branchId) {
-    window.localStorage.setItem(BRANCH_ID_KEY, branchId);
-  } else {
-    window.localStorage.removeItem(BRANCH_ID_KEY);
-  }
+  writeStorage(BRANCH_ID_KEY, branchId);
 }
 
 export function storeAuthSession(tokens: {
@@ -52,33 +67,25 @@ export function storeAuthSession(tokens: {
   refreshToken: string;
   branchId?: string | null;
 }): void {
-  if (typeof window === "undefined") return;
-  window.localStorage.setItem(ACCESS_TOKEN_KEY, tokens.accessToken);
-  window.localStorage.setItem(REFRESH_TOKEN_KEY, tokens.refreshToken);
+  writeStorage(ACCESS_TOKEN_KEY, tokens.accessToken);
+  writeStorage(REFRESH_TOKEN_KEY, tokens.refreshToken);
   if (tokens.branchId) {
-    window.localStorage.setItem(BRANCH_ID_KEY, tokens.branchId);
+    writeStorage(BRANCH_ID_KEY, tokens.branchId);
   }
 }
 
 export function clearAuthSession(): void {
-  if (typeof window === "undefined") return;
-  window.localStorage.removeItem(ACCESS_TOKEN_KEY);
-  window.localStorage.removeItem(REFRESH_TOKEN_KEY);
-  window.localStorage.removeItem(BRANCH_ID_KEY);
+  writeStorage(ACCESS_TOKEN_KEY, null);
+  writeStorage(REFRESH_TOKEN_KEY, null);
+  writeStorage(BRANCH_ID_KEY, null);
 }
 
 export function getStudentAccessToken(): string | null {
-  if (typeof window === "undefined") return null;
-  return window.localStorage.getItem(STUDENT_ACCESS_TOKEN_KEY);
+  return readStorage(STUDENT_ACCESS_TOKEN_KEY);
 }
 
 export function setStudentAccessToken(token: string | null): void {
-  if (typeof window === "undefined") return;
-  if (token) {
-    window.localStorage.setItem(STUDENT_ACCESS_TOKEN_KEY, token);
-  } else {
-    window.localStorage.removeItem(STUDENT_ACCESS_TOKEN_KEY);
-  }
+  writeStorage(STUDENT_ACCESS_TOKEN_KEY, token);
 }
 
 let inFlightRefresh: Promise<boolean> | null = null;
@@ -89,7 +96,7 @@ async function tryRefreshSession(): Promise<boolean> {
 
   inFlightRefresh = (async () => {
     try {
-      const refreshToken = window.localStorage.getItem(REFRESH_TOKEN_KEY);
+      const refreshToken = readStorage(REFRESH_TOKEN_KEY);
       const res = await fetch(`${API_BASE_URL}/api/v1/auth/refresh`, {
         method: "POST",
         credentials: "include",

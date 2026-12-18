@@ -12,6 +12,12 @@ export const metadata: Metadata = {
   title: "Pricing — Seat-Bracket Plans from ₹59/mo",
   description:
     "Fair seat-bracket pricing for private study libraries in India. Basic ₹59–₹199/mo, Mini ₹159–₹349/mo, Pro ₹349–₹599/mo with 30-day free Pro trial.",
+  keywords: [
+    "library management software pricing india",
+    "reading room saas plans",
+    "seat bracket library pricing",
+    "libmanager pricing",
+  ],
   alternates: { canonical: canonicalUrl("/pricing") },
 };
 
