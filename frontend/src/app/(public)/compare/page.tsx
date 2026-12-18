@@ -7,6 +7,11 @@ export const metadata: Metadata = {
   title: "Compare LibManager vs Registers, Excel & Legacy Tools",
   description:
     "Side-by-side comparison showing why Indian reading room owners switch from paper registers, Excel sheets, and per-seat billing tools to LibManager.",
+  keywords: [
+    "library software vs excel",
+    "reading room register alternative",
+    "best study library software india",
+  ],
   alternates: { canonical: canonicalUrl("/compare") },
 };
 
