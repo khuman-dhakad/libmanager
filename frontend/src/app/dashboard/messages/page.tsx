@@ -278,7 +278,10 @@ export default function MessagesPage() {
                   <Select
                     id="wa-tpl"
                     value={waCategory}
-                    onChange={(e) => setWaCategory(e.target.value as WaTemplateCategory)}
+                    onChange={(e) => {
+                      setWaCategory(e.target.value as WaTemplateCategory);
+                      setWaBlockedDetail(null);
+                    }}
                   >
                     <option value="UTILITY_DUE">Payment Due Notice (Mini/Pro)</option>
                     <option value="UTILITY_EXPIRY">Seat Expiry Reminder (Pro)</option>

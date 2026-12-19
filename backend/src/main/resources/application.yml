@@ -7,6 +7,9 @@ spring:
   application:
     name: libmanager-backend
 
+  lifecycle:
+    timeout-per-shutdown-phase: 20s
+
   threads:
     virtual:
       enabled: true

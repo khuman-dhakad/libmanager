@@ -206,7 +206,7 @@ export default function PublicLandingPage() {
             </p>
           </div>
           <Link href="/blog" className="text-sm font-semibold text-blue-600 hover:underline">
-            Explore All 5 Playbooks →
+            Explore All 5 Playbooks <span aria-hidden="true">→</span>
           </Link>
         </div>
 
@@ -245,7 +245,11 @@ export default function PublicLandingPage() {
       </section>
 
       {/* Searchable FAQ Accordion */}
-      <section aria-labelledby="home-faq-heading" className="mx-auto max-w-4xl px-4 pb-16 sm:px-6">
+      <section
+        id="faq"
+        aria-labelledby="home-faq-heading"
+        className="mx-auto max-w-4xl scroll-mt-24 px-4 pb-16 sm:px-6"
+      >
         <h2 id="home-faq-heading" className="text-2xl font-bold text-slate-900">
           Common Questions from Reading Room Owners
         </h2>
