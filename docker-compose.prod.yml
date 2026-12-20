@@ -31,12 +31,15 @@ services:
         NEXT_PUBLIC_SITE_URL: https://${DOMAIN_NAME:?DOMAIN_NAME is required}
         NEXT_PUBLIC_APP_NAME: ${NEXT_PUBLIC_APP_NAME:-LibManager}
         NEXT_PUBLIC_SENTRY_DSN: ${NEXT_PUBLIC_SENTRY_DSN:-}
+        NEXT_PUBLIC_SENTRY_ENVIRONMENT: ${NEXT_PUBLIC_SENTRY_ENVIRONMENT:-production}
     container_name: libmanager-frontend
     restart: unless-stopped
     environment:
       NODE_ENV: production
       SENTRY_DSN: ${NEXT_PUBLIC_SENTRY_DSN:-}
+      SENTRY_ENVIRONMENT: ${SENTRY_ENVIRONMENT:-production}
       NEXT_PUBLIC_SENTRY_DSN: ${NEXT_PUBLIC_SENTRY_DSN:-}
+      NEXT_PUBLIC_SENTRY_ENVIRONMENT: ${NEXT_PUBLIC_SENTRY_ENVIRONMENT:-production}
       NEXT_PUBLIC_API_URL: https://${DOMAIN_NAME:?DOMAIN_NAME is required}
       NEXT_PUBLIC_SITE_URL: https://${DOMAIN_NAME:?DOMAIN_NAME is required}
     depends_on:
