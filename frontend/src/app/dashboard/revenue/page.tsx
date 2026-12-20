@@ -67,8 +67,7 @@ export default function RevenuePage() {
     [data?.weeklyRevenueSeries]
   );
 
-  if (isLocked) {
-    if (revenueQuery.isError && !isLocked) {
+  if (revenueQuery.isError && !isLocked) {
     return (
       <QueryErrorState
         error={revenueQuery.error}
@@ -79,7 +78,8 @@ export default function RevenuePage() {
     );
   }
 
-  return (
+  if (isLocked) {
+    return (
       <div className="space-y-6">
         <div>
           <h1 className="text-xl font-bold text-slate-900">Revenue Analytics</h1>
