@@ -148,6 +148,7 @@ jobs:
         env:
           NEXT_PUBLIC_API_URL: http://127.0.0.1:8080
           NEXT_PUBLIC_SITE_URL: http://127.0.0.1:3000
+          NEXT_OUTPUT_MODE: standalone
         run: |
           pnpm install --frozen-lockfile
           pnpm exec playwright install chromium --with-deps
@@ -188,6 +189,8 @@ jobs:
           cd frontend
           cp -r .next/static .next/standalone/.next/static
           cp -r public .next/standalone/public
+          mkdir -p .next/standalone/src
+          cp -r src/content .next/standalone/src/content
           PORT=3000 HOSTNAME=127.0.0.1 nohup node .next/standalone/server.js > ../frontend-ci.log 2>&1 &
           for i in $(seq 1 30); do
             if curl -fsS http://127.0.0.1:3000/api/health > /dev/null; then break; fi

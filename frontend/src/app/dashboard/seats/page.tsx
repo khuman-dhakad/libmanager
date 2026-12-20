@@ -170,24 +170,31 @@ export default function SeatsPage() {
 
                 <div className="grid grid-cols-4 gap-2 sm:grid-cols-8 md:grid-cols-10 lg:grid-cols-12">
                   {filteredSeats.map((seat) => (
-                    <button
-                      key={seat.seatId}
-                      type="button"
-                      onClick={() => setSelectedSeat(seat)}
-                      title={
-                        seat.occupants.length > 0
-                          ? `${seat.seatCode}: ${seat.occupants.map((o) => `${o.studentName} (${o.shiftName})`).join(", ")}`
-                          : `${seat.seatCode}: Available`
-                      }
-                      className={`flex min-h-14 flex-col items-center justify-center rounded-lg border p-1.5 text-center transition-colors cursor-pointer ${
-                        STATUS_STYLE[seat.occupancyStatus]
-                      }`}
-                    >
-                      <span className="text-xs font-bold">{seat.seatCode}</span>
-                      <span className="mt-0.5 text-[10px] leading-tight opacity-80">
-                        {seat.occupants.length > 0 ? `${seat.occupants.length} shift` : "Free"}
-                      </span>
-                    </button>
+                      <button
+                        key={seat.seatId}
+                        type="button"
+                        onClick={() => setSelectedSeat(seat)}
+                        aria-label={
+                          seat.occupants.length > 0
+                            ? `Seat ${seat.seatCode}, ${seat.occupants.length} ${seat.occupants.length === 1 ? "shift" : "shifts"} booked`
+                            : `Seat ${seat.seatCode}, Available`
+                        }
+                        title={
+                          seat.occupants.length > 0
+                            ? `${seat.seatCode}: ${seat.occupants.map((o) => `${o.studentName} (${o.shiftName})`).join(", ")}`
+                            : `${seat.seatCode}: Available`
+                        }
+                        className={`flex min-h-14 flex-col items-center justify-center rounded-lg border p-1.5 text-center transition-colors cursor-pointer ${
+                          STATUS_STYLE[seat.occupancyStatus]
+                        }`}
+                      >
+                        <span className="text-xs font-bold">{seat.seatCode}</span>
+                        <span className="mt-0.5 text-[10px] leading-tight opacity-80">
+                          {seat.occupants.length > 0
+                            ? `${seat.occupants.length} ${seat.occupants.length === 1 ? "shift" : "shifts"}`
+                            : "Free"}
+                        </span>
+                      </button>
                   ))}
                 </div>
               </section>

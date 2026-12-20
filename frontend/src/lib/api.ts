@@ -215,14 +215,28 @@ export async function downloadWithAuth(path: string, filename: string): Promise<
     credentials: "include",
     headers: buildDownloadHeaders(),
   });
-  if (res.status === 401 && (await tryRefreshSession())) {
-    res = await fetch(`${API_BASE_URL}${path}`, {
-      credentials: "include",
-      headers: buildDownloadHeaders(),
-    });
+  if (res.status === 401) {
+    if (await tryRefreshSession()) {
+      res = await fetch(`${API_BASE_URL}${path}`, {
+        credentials: "include",
+        headers: buildDownloadHeaders(),
+      });
+    } else if (typeof window !== "undefined" && window.location.pathname.startsWith("/dashboard")) {
+      window.location.assign("/login");
+    }
   }
   if (!res.ok) {
-    throw new ApiError({ status: res.status, detail: "Download failed" });
+    let payload: Record<string, unknown> = {};
+    try {
+      payload = (await res.json()) as Record<string, unknown>;
+    } catch {
+      payload = {};
+    }
+    throw new ApiError({
+      status: res.status,
+      title: typeof payload.title === "string" ? payload.title : res.statusText,
+      detail: typeof payload.detail === "string" ? payload.detail : "Download failed",
+    });
   }
   const blob = await res.blob();
   const url = URL.createObjectURL(blob);
@@ -232,5 +246,5 @@ export async function downloadWithAuth(path: string, filename: string): Promise<
   document.body.appendChild(a);
   a.click();
   a.remove();
-  URL.revokeObjectURL(url);
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
