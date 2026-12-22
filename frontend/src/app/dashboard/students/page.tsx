@@ -357,6 +357,13 @@ export default function StudentsPage() {
                 })}
               </tbody>
             </table>
+            {studentsQuery.isLoading ? (
+              <p className="py-12 text-center text-sm text-slate-500">Loading students...</p>
+            ) : tableRows.length === 0 ? (
+              <p className="py-12 text-center text-sm text-slate-500">
+                No students match the current filter.
+              </p>
+            ) : null}
           </div>
 
           <div className="mt-3 flex items-center justify-between text-xs text-slate-500">

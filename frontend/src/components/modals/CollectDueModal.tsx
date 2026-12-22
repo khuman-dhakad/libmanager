@@ -55,6 +55,7 @@ export function CollectDueModal({
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["dashboard-overview"] });
       queryClient.invalidateQueries({ queryKey: ["students"] });
+      queryClient.invalidateQueries({ queryKey: ["student-detail", studentId] });
       notify("Due payment recorded and receipt generated.");
       onClose();
     },

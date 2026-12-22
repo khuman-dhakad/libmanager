@@ -104,6 +104,10 @@ export function AddFloatingStudentModal({
         onSubmit={(e) => {
           e.preventDefault();
           setErrorMsg(null);
+          if (!name.trim()) {
+            setErrorMsg("Student full name is required.");
+            return;
+          }
           const cleanedPhone = phone.replace(/\D/g, "");
           if (!/^[6-9]\d{9}$/.test(cleanedPhone)) {
             setErrorMsg("Enter a valid 10-digit Indian mobile number.");
@@ -115,6 +119,16 @@ export function AddFloatingStudentModal({
           }
           if (endDate < startDate) {
             setErrorMsg("End date must be on or after start date.");
+            return;
+          }
+          const total = Number(totalFee);
+          const paid = Number(amountPaid);
+          if (!Number.isFinite(total) || total < 0) {
+            setErrorMsg("Enter a valid total fee.");
+            return;
+          }
+          if (!Number.isFinite(paid) || paid < 0 || paid > total) {
+            setErrorMsg("Amount paid must be between 0 and total fee.");
             return;
           }
           admitMutation.mutate();

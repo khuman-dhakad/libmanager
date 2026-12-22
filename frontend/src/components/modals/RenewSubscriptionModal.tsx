@@ -89,6 +89,16 @@ export function RenewSubscriptionModal({
             setErrorMsg("New end date must be on or after start date.");
             return;
           }
+          const total = Number(totalFee);
+          const paid = Number(amountPaid);
+          if (!Number.isFinite(total) || total < 0) {
+            setErrorMsg("Enter a valid total fee.");
+            return;
+          }
+          if (!Number.isFinite(paid) || paid < 0 || paid > total) {
+            setErrorMsg("Amount paid must be between 0 and total fee.");
+            return;
+          }
           renewMutation.mutate();
         }}
         className="space-y-4"

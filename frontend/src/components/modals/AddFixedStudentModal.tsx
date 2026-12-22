@@ -96,15 +96,18 @@ export function AddFixedStudentModal({
   }, [open, availableSeatsQuery.data, seatId]);
 
   const admitMutation = useMutation({
-    mutationFn: () =>
-      apiFetch("/api/v1/students/fixed", {
+    mutationFn: () => {
+      const cleanedPhone = phone.replace(/\D/g, "");
+      const cleanedWa = sameAsPhone ? cleanedPhone : whatsappPhone.replace(/\D/g, "");
+      const cleanedAadhaar = aadhaarNumber.replace(/\s+/g, "");
+      return apiFetch("/api/v1/students/fixed", {
         method: "POST",
         body: JSON.stringify({
-          name,
-          phone,
-          whatsappPhone: sameAsPhone ? phone : whatsappPhone,
+          name: name.trim(),
+          phone: cleanedPhone,
+          whatsappPhone: cleanedWa,
           gender,
-          aadhaarNumber: aadhaarNumber.trim() || null,
+          aadhaarNumber: cleanedAadhaar || null,
           seatId,
           shiftIds: selectedShiftIds,
           startDate,
@@ -115,7 +118,8 @@ export function AddFixedStudentModal({
           sendWhatsAppReceipt,
           languageCode,
         }),
-      }),
+      });
+    },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["dashboard-overview"] });
       queryClient.invalidateQueries({ queryKey: ["students"] });
@@ -156,6 +160,27 @@ export function AddFixedStudentModal({
         onSubmit={(e) => {
           e.preventDefault();
           setErrorMsg(null);
+          if (!name.trim()) {
+            setErrorMsg("Student full name is required.");
+            return;
+          }
+          const cleanedPhone = phone.replace(/\D/g, "");
+          if (!/^[6-9]\d{9}$/.test(cleanedPhone)) {
+            setErrorMsg("Enter a valid 10-digit Indian mobile number.");
+            return;
+          }
+          if (!sameAsPhone) {
+            const cleanedWa = whatsappPhone.replace(/\D/g, "");
+            if (!/^[6-9]\d{9}$/.test(cleanedWa)) {
+              setErrorMsg("Enter a valid 10-digit WhatsApp number or enable Same as Phone.");
+              return;
+            }
+          }
+          const cleanedAadhaar = aadhaarNumber.replace(/\s+/g, "");
+          if (cleanedAadhaar && !/^\d{12}$/.test(cleanedAadhaar)) {
+            setErrorMsg("Aadhaar number must be exactly 12 digits.");
+            return;
+          }
           if (selectedShiftIds.length === 0) {
             setErrorMsg("Select at least one shift.");
             return;
@@ -164,8 +189,14 @@ export function AddFixedStudentModal({
             setErrorMsg("End date must be on or after the start date.");
             return;
           }
-          if (!sameAsPhone && !whatsappPhone.trim()) {
-            setErrorMsg("Enter a WhatsApp number or enable Same as Phone.");
+          const total = Number(totalFee);
+          const paid = Number(amountPaid);
+          if (!Number.isFinite(total) || total < 0) {
+            setErrorMsg("Enter a valid total fee.");
+            return;
+          }
+          if (!Number.isFinite(paid) || paid < 0 || paid > total) {
+            setErrorMsg("Amount paid must be between 0 and total fee.");
             return;
           }
           admitMutation.mutate();

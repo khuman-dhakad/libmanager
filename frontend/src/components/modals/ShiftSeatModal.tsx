@@ -107,6 +107,7 @@ export function ShiftSeatModal({
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["dashboard-overview"] });
       queryClient.invalidateQueries({ queryKey: ["students"] });
+      queryClient.invalidateQueries({ queryKey: ["student-detail", selectedStudentId] });
       queryClient.invalidateQueries({ queryKey: ["seat-map"] });
       notify("Seat transferred atomically.");
       onClose();
