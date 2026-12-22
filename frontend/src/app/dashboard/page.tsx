@@ -133,6 +133,9 @@ export default function DashboardOverviewPage() {
       queryClient.invalidateQueries({ queryKey: ["dashboard-overview"] });
       notify("QR registration rejected.");
     },
+    onError: (err) => {
+      notify(err instanceof ApiError ? err.detail : "Unable to reject registration", "error");
+    },
   });
 
   const approveMutation = useMutation({
@@ -165,7 +168,7 @@ export default function DashboardOverviewPage() {
 
   const sendReminderMutation = useMutation({
     mutationFn: (studentId: string) =>
-      apiFetch("/api/v1/messages/whatsapp-expiry", {
+      apiFetch<{ dispatched: boolean; message?: string }>("/api/v1/messages/whatsapp-expiry", {
         method: "POST",
         body: JSON.stringify({
           studentId,
@@ -173,7 +176,13 @@ export default function DashboardOverviewPage() {
           languageCode: "en",
         }),
       }),
-    onSuccess: () => notify("WhatsApp expiry reminder dispatched."),
+    onSuccess: (res) => {
+      if (!res.dispatched) {
+        notify(res.message || "WhatsApp reminder blocked.", "error");
+        return;
+      }
+      notify("WhatsApp expiry reminder dispatched.");
+    },
     onError: (err) => notify(err instanceof ApiError ? err.detail : "Unable to dispatch reminder", "error"),
   });
 
